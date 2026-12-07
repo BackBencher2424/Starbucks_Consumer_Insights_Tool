@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rewards Felt-Value Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* VOICE: a sharp consumer-insights instrument with coffeehouse warmth
+   IDEA: a loyalty stamp card that shows how a rule change feels, not just what it costs
+   PICTURE: live stamp cards (before vs. now) and a value-function curve with this member's point
+   COLOUR and TYPE: coffeehouse green field, white ground, gold Stars, red for losses; Fraunces + DM Sans
+   LAYOUT: green header band; controls left, live result right; insight band; method notes */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0E1A15);--ink:light-dark(#14231C,#EEF3EF);--soft:light-dark(#55665E,#A9BDB2);--line:light-dark(#E1E6E1,#24362D);--card:light-dark(#F4F7F3,#14251D);--sb:#00704A;--sbt:light-dark(#00704A,#4FC08F);--gold:#C9A23A;--goldt:light-dark(#7A5C0E,#E0BE5C);--loss:light-dark(#C23B22,#FF8466);--cup:light-dark(#DCE5DF,#2A3F34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0;font-weight:650}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--loss)}.pos{color:var(--sbt)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hd">
+<style>
+.hd{background:var(--sb);color:#F3F7F4;padding-block:clamp(22px,3vw,40px)}
+.hd .wrap{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hd h1{font-size:clamp(30px,4vw,48px)}
+.hd p{margin:8px 0 0;max-width:62ch;color:#D6E8DE}
+.hd svg{width:112px;height:112px;flex:none}
+@media(max-width:600px){.hd svg{display:none}}
+</style>
+<div class="wrap">
+<div>
+<h1>Rewards felt-value simulator</h1>
+<p>A consumer-insights tool for the 2026 Starbucks Rewards overhaul: what a member objectively gains or loses, and how prospect theory says it feels.</p>
+</div>
+<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="104" fill="#1E4D3A"/><circle cx="120" cy="120" r="91" fill="none" stroke="#C9A23A" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/><path d="M98 92c-12-14 12-22 0-38M118 88c-12-14 12-22 0-38M138 92c-12-14 12-22 0-38" stroke="#F3E6CF" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="118" cy="184" rx="66" ry="10" fill="#C9A23A"/><path d="M158 120h6a20 20 0 0 1 0 40h-6" stroke="#FBF8F2" stroke-width="11" fill="none"/><rect x="70" y="104" width="90" height="76" rx="14" fill="#FBF8F2"/><rect x="70" y="128" width="90" height="26" fill="#00704A"/><ellipse cx="115" cy="106" rx="45" ry="8" fill="#6B4226"/><polygon points="115,130 118.5,137.4 126.4,138.1 120.4,143.3 122.2,151.1 115,147 107.8,151.1 109.6,143.3 103.6,138.1 111.5,137.4" fill="#C9A23A"/></svg>
+</div>
+</header>
+
+<main class="band tool">
+<style>
+.tool .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3.5vw,52px);align-items:start}
+@media(max-width:860px){.tool .wrap{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:flex;flex-direction:column;gap:18px}
+.grp{font-size:14px;font-weight:700;color:var(--goldt);margin:6px 0 -6px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sb);border-color:var(--sb);color:#fff}
+.chip:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.f label{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:15px}
+.f input{width:100%;accent-color:var(--sb);height:36px;margin:2px 0 0}
+.f small{display:block;color:var(--soft);font-size:13px;line-height:1.4}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid var(--line);border-radius:14px;cursor:pointer;min-height:44px}
+.sw:has(input:checked){border-color:var(--sb);background:var(--card)}
+.sw input{width:22px;height:22px;accent-color:var(--sb);margin:2px 0 0;flex:none}
+.sw b{display:block;font-size:15px}.sw span span{display:block;font-size:13px;color:var(--soft);line-height:1.4}
+.sample{font-size:13px;color:var(--soft);margin:0}
+</style>
+<div class="wrap">
+<form class="ctl" id="ctl" autocomplete="off">
+<p class="grp">Start from a member</p>
+<div class="presets" id="presets"></div>
+<div class="f"><label for="v">Visits per week <span class="num" id="vo"></span></label><input id="v" type="range" min="0.25" max="14" step="0.25"></div>
+<div class="f"><label for="t">Average ticket <span class="num" id="to"></span></label><input id="t" type="range" min="3" max="20" step="0.25"></div>
+<div class="f"><label for="d">Usual drink price <span class="num" id="do"></span></label><input id="d" type="range" min="3" max="12" step="0.25"><small>What one 200-Star reward buys. The new rules cap it at $10.</small></div>
+<div class="f"><label for="m">Free Mod Mondays used a year <span class="num" id="mo"></span></label><input id="m" type="range" min="0" max="52" step="1"><small>Each valued at $0.80 (sample value).</small></div>
+<label class="sw"><input type="checkbox" id="r"><span><b>Reloads the app in $50 amounts</b><span>Before: +1 Star per $1 loaded. Now: +25 Stars per $50 load.</span></span></label>
+<p class="grp">Test our three fixes</p>
+<label class="sw"><input type="checkbox" id="f1"><span><b>Fix 1 · Road to Gold head start</b><span>+75 Stars toward Gold (endowed progress)</span></span></label>
+<label class="sw"><input type="checkbox" id="f2"><span><b>Fix 2 · Frame each win well</b><span>Thaler’s rules: segregate gains, cancel small losses</span></span></label>
+<label class="sw"><input type="checkbox" id="f3"><span><b>Fix 3 · Smart Reload default</b><span>+0.25 Star per $1 on auto-reloaded spend</span></span></label>
+<p class="sample">Presets are sample members, not real customer data.</p>
+</form>
+
+<section class="res" aria-live="polite">
+<style>
+.res{display:flex;flex-direction:column;gap:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{background:var(--card);border-radius:20px;padding:20px 22px}
+.big .k{font-size:14px;font-weight:700;color:var(--soft)}
+.big .n{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(40px,6vw,66px);line-height:1;margin:8px 0 6px}
+.big p{margin:0;font-size:14px;color:var(--soft);line-height:1.45}
+.tierrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tier{display:inline-flex;align-items:center;font-weight:700;padding:6px 16px;border-radius:999px;font-size:14px;white-space:nowrap}
+.t-Green{background:var(--sb);color:#fff}.t-Gold{background:var(--gold);color:#14231C}.t-Reserve{background:#14231C;color:#F3E6CF;border:2px solid var(--gold)}
+.cap{font-size:13px;color:var(--soft);margin:0;line-height:1.45}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-size:13px;color:var(--soft);font-weight:700}
+.blk{display:flex;flex-direction:column;gap:8px}
+.blk h3{font-size:21px}
+.stamps{display:flex;flex-wrap:wrap;gap:3px;align-items:center;padding:10px 12px;border:2px dashed var(--line);border-radius:14px;min-height:54px}
+.stamps svg{width:20px;height:28px;flex:none}.stamps .st{width:30px;height:30px}
+.stamps em{font-style:normal;font-size:13px;color:var(--soft);margin-left:6px}
+.cb{fill:var(--cup)}.cl{fill:var(--soft)}.cs{fill:var(--sb)}.sf{fill:var(--gold)}
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fr{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.fr .val{text-align:right;font-weight:700}
+.bar{height:16px;position:relative;background:var(--cup);border-radius:8px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:8px}
+.bar b{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.fr.on{font-weight:700}
+@media(max-width:520px){.fr{grid-template-columns:minmax(0,1fr) 5em}.fr .bar{grid-column:1/-1;order:3}}
+</style>
+<div class="hero">
+<div class="big"><div class="k">Objective change per year</div><div class="n num" id="obj"></div><p id="objp"></p></div>
+<div class="big"><div class="k">How it feels (prospect theory)</div><div class="n num" id="felt"></div><p id="feltp"></p></div>
+</div>
+<div class="tierrow"><span class="tier" id="tier"></span><span class="cap" id="tierp"></span></div>
+<table><thead><tr><th>Per year</th><th>Before</th><th>Now</th><th>Change</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="blk"><h3>Visits to a free drink</h3>
+<p class="cap">Before the overhaul</p><div class="stamps" id="s0"></div>
+<p class="cap">Now</p><div class="stamps" id="s1"></div></div>
+<div class="blk"><h3>Where this member sits on the value function</h3>
+<div class="fig" id="vf"><svg id="vfs" role="img" aria-label="Prospect theory value function with this member's loss and net change marked"></svg></div>
+<p class="cap">v(x) = x^0.88 for gains and −2.25 × (−x)^0.88 for losses (Tversky &amp; Kahneman, 1992). Results are in “felt dollars,” a relative scale.</p></div>
+<div class="blk"><h3>Same change, three framings</h3><div id="fr"></div><p class="cap" id="frp"></p></div>
+</section>
+</div>
+</main>
+
+<section class="band ins">
+<style>
+.ins{background:var(--card);border-block:1px solid var(--line)}
+.ins h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:22px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.g3{grid-template-columns:minmax(0,1fr)}}
+.ic{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.ic .k{font-size:14px;font-weight:700;color:var(--goldt);margin:0 0 6px}
+.ic h3{font-size:24px;margin-bottom:8px}
+.ic p{margin:0 0 8px;font-size:15px}
+.ic ul{margin:0;padding-left:20px;font-size:15px}.ic li{margin-bottom:6px}
+</style>
+<div class="wrap">
+<h2>What the consumer-insights lens says about this member</h2>
+<div class="g3" id="ins"></div>
+</div>
+</section>
+
+<section class="band meth">
+<style>
+.meth h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+.meth details{max-width:860px}.meth summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.meth li{margin-bottom:8px;font-size:15px}
+.foot{margin-top:28px;font-size:13px;color:var(--soft);max-width:860px}
+</style>
+<div class="wrap">
+<h2>How the simulator works</h2>
+<details open><summary>Assumptions and sources</summary>
+<ul>
+<li>Earning before March 10, 2026: 1 Star per $1, plus 1 Star per $1 loaded. Now: Green 1, Gold 1.2, Reserve 1.7 Stars per $1; a $50 reload earns 25 Stars (One Mile at a Time, 2026; Axios, Jan. 29, 2026).</li>
+<li>Tier status assumes a steady year of the same behavior: Gold at 500 Stars a year, Reserve at 2,500 (Starbucks, Jan. 29, 2026).</li>
+<li>All Stars are redeemed at 200 for the member’s usual drink; the new 200-Star reward is capped at $10 of value.</li>
+<li>Free Mod Mondays are valued at $0.80 each, a sample assumption. Stars that never expire (Gold and Reserve) are not priced.</li>
+<li>Felt value uses prospect theory’s value function with α = 0.88 and λ = 2.25 (Kahneman &amp; Tversky, 1979; Tversky &amp; Kahneman, 1992). Framings follow Thaler’s mental accounting rules (Thaler, 1985).</li>
+<li>Fix values (a 75-Star head start, a +0.25 Star per $1 Smart Reload bonus) are the team’s proposals, to be tested in a field experiment.</li>
+</ul>
+</details>
+<p class="foot">Classroom prototype for MK 856 Consumer Insights, Boston University, by Vishesh Goyal, Arshdeep Singh Oberoi, Gugan Nagaraj and Ankit Sethia. Not affiliated with or endorsed by Starbucks.</p>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=[
+ {n:'Casual app user',v:1,t:6,d:6.5,m:4,r:true},
+ {n:'Weekday regular',v:3,t:6.5,d:6.5,m:12,r:true},
+ {n:'Superfan',v:7,t:8,d:7,m:30,r:true},
+ {n:'Pays by card',v:2,t:6,d:6.5,m:8,r:false}];
+const FIX={f1:'Fix 1 · Road to Gold',f2:'Fix 2 · Framing each win',f3:'Fix 3 · Smart Reload default'};
+const SEG={Green:['Green · casual or new','A good deal'],Gold:['Gold · regular','Being valued for a routine'],Reserve:['Reserve · superfan','Status and recognition']};
+const V=x=>x>=0?Math.pow(x,.88):-2.25*Math.pow(-x,.88);
+const usd=(x,sign)=>{const a=Math.abs(x),s=a>=1000?Math.round(a).toLocaleString('en-US'):a.toFixed(2);return (x<-0.005?'−':(sign&&x>0.005?'+':''))+'$'+s};
+const n0=x=>Math.round(x).toLocaleString('en-US');
+const pct=(a,b)=>b?((a-b)/b*100):0;
+const sgn=x=>(x<-0.05?'−':x>0.05?'+':'')+Math.abs(x).toFixed(1);
+let st={...P[0]},preset=0,cur=null;
+
+function calc(s,f){
+ const spend=s.v*52*s.t,rl=s.r?0.5:0,sr=f.f3?0.25:0,hs=f.f1?75:0;
+ let tier='Green';
+ if(spend*(1+rl+sr)+hs>=500) tier=(spend*(1.2+rl+sr)+hs>=2500)?'Reserve':'Gold';
+ const rate={Green:1,Gold:1.2,Reserve:1.7}[tier]+rl+sr,rateOld=1+(s.r?1:0);
+ const sOld=spend*rateOld,sNew=spend*rate+hs;
+ const vOld=sOld/200*s.d,vNew=sNew/200*Math.min(s.d,10);
+ const L=vNew-vOld,G=s.m*0.8,D=L+G;
+ const integ=V(D),seg=V(L)+s.m*V(0.8),only=V(L);
+ const felt=f.f2?Math.max(integ,seg):integ;
+ return {spend,tier,rate,rateOld,sOld,sNew,vOld,vNew,L,G,D,integ,seg,only,felt,
+  vpOld:Math.ceil(200/(s.t*rateOld)),vpNew:Math.ceil(200/(s.t*rate))};
+}
+const fixes=()=>({f1:$('f1').checked,f2:$('f2').checked,f3:$('f3').checked});
+
+const cup='<svg viewBox="0 0 22 30" aria-hidden="true"><path class="cb" d="M3 8h16l-2 20H5z"/><rect class="cl" x="2" y="4" width="18" height="4" rx="2"/><rect class="cs" x="4.2" y="14" width="13.6" height="7"/></svg>';
+const star='<svg class="st" viewBox="0 0 30 30" aria-hidden="true"><polygon class="sf" points="15,1 19,10.5 29,11.2 21.4,17.8 23.8,28 15,22.6 6.2,28 8.6,17.8 1,11.2 11,10.5"/></svg>';
+const stamps=n=>{const k=Math.min(n,48);return cup.repeat(k)+(n>k?'<em>+'+(n-k)+' more</em>':'')+star+'<em>'+n+' visits</em>'};
+
+function render(){
+ const f=fixes(),r=calc(st,f),b=calc(st,{f1:false,f2:false,f3:false});cur=r;
+ $('vo').textContent=st.v.toFixed(2).replace(/\.?0+$/,'');$('to').textContent=usd(st.t);$('do').textContent=usd(st.d);$('mo').textContent=st.m;
+ const o=$('obj');o.textContent=usd(r.D,true);o.className='n num '+(r.D<-0.005?'neg':'pos');
+ $('objp').textContent='Rewards '+usd(r.L,true)+', Free Mod Mondays '+usd(r.G,true)+', on '+usd(r.spend)+' of spending.';
+ const fe=$('felt');fe.textContent=sgn(r.felt);fe.className='n num '+(r.felt<-0.05?'neg':'pos');
+ const anyFix=f.f1||f.f2||f.f3;
+ $('feltp').textContent=anyFix?'Felt dollars with fixes. Without them: '+sgn(b.felt)+' ('+(r.felt-b.felt>=0?'+':'−')+Math.abs(r.felt-b.felt).toFixed(1)+' from the fixes).'
+  :(r.D<0?'Felt dollars. Losses weigh about 2.25× gains, so the cut hurts more than its price tag.':'Felt dollars. This member comes out ahead on the new rules.');
+ const t=$('tier');t.textContent=r.tier+' tier';t.className='tier t-'+r.tier;
+ $('tierp').textContent='Earns '+r.rate.toFixed(2).replace(/0$/,'')+' Stars per $1 now vs. '+r.rateOld+' before.';
+ const rows=[
+  ['Stars earned',n0(r.sOld),n0(r.sNew),pct(r.sNew,r.sOld)],
+  ['Free drinks (200 Stars)',(r.sOld/200).toFixed(1),(r.sNew/200).toFixed(1),pct(r.sNew,r.sOld)],
+  ['Reward value',usd(r.vOld),usd(r.vNew),pct(r.vNew,r.vOld)],
+  ['Free Mod Mondays','—',usd(r.G),null]];
+ $('tb').innerHTML=rows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num">'+x[2]+'</td><td class="num '+(x[3]==null?'pos':x[3]<-0.5?'neg':'pos')+'">'+(x[3]==null?'new':(x[3]>0.5?'+':x[3]<-0.5?'−':'')+Math.abs(x[3]).toFixed(0)+'%')+'</td></tr>').join('');
+ $('s0').innerHTML=stamps(r.vpOld);$('s1').innerHTML=stamps(r.vpNew);
+ const fr=[['Only the cut is noticed',r.only,'What the headlines and TikToks framed'],['Netted together',r.integ,'One announcement: gains cancel against the cut'],['Each win its own moment',r.seg,'Gains delivered and felt one by one']];
+ const mx=Math.max(1,...fr.map(x=>Math.abs(x[1])));
+ const best=r.seg>r.integ?2:1;
+ $('fr').innerHTML=fr.map((x,i)=>{const w=Math.abs(x[1])/mx*50,neg=x[1]<0;return '<div class="fr'+(i===best?' on':'')+'"><div>'+x[0]+'<div class="cap">'+x[2]+'</div></div><div class="bar"><i style="'+(neg?'right:50%':'left:50%')+';width:'+w.toFixed(1)+'%;background:'+(neg?'var(--loss)':'var(--sb)')+'"></i><b></b></div><div class="val num '+(neg?'neg':'pos')+'">'+sgn(x[1])+'</div></div>'}).join('');
+ $('frp').textContent=best===2?'Thaler’s rule for this member: segregate. The gains are small next to the loss, so each one should land as its own “silver lining.”':'Thaler’s rule for this member: integrate. The gains nearly cancel the loss, so one netted message feels better than separate ones.';
+ insights(r,b,f);draw();
+}
+
+function insights(r,b,f){
+ const s=SEG[r.tier],c=[];
+ if(r.L<0)c.push('<b>Loss aversion</b>: a '+usd(-r.L)+' cut in rewards outweighs equal-sized perks.');
+ if(st.r&&r.L<0)c.push('<b>Reference dependence</b>: the old 2 Stars per $1 is the benchmark.');
+ if(!st.r&&r.L>=0)c.push('<b>Perceived vs. true value</b>: this member lost nothing on earning, yet may still read the program as a cut.');
+ if(st.d>10)c.push('<b>Transaction utility</b>: the $10 cap makes a free drink feel like a discount.');
+ if(r.tier==='Green')c.push('<b>Habit still forming</b> (Wood &amp; Neal, 2009): rewards matter most to this member.');
+ if(r.tier==='Reserve')c.push('<b>Vertical status signal</b>: the elite card and faster earning confer status.');
+ if(r.tier==='Gold')c.push('<b>Compromise effect</b>: Gold is the middle option most members should aim for.');
+ const lifts=Object.keys(FIX).map(k=>{const o={f1:false,f2:false,f3:false};o[k]=true;return [k,calc(st,o).felt-b.felt]}).sort((x,y)=>y[1]-x[1]);
+ const top=lifts[0];
+ const rec=top[1]>0.05?'<h3>'+FIX[top[0]]+'</h3><p>Adds '+top[1].toFixed(1)+' felt dollars a year for this member, the most of the three.</p><ul>'+lifts.map(x=>'<li>'+FIX[x[0]]+': '+(x[1]>=0?'+':'−')+Math.abs(x[1]).toFixed(1)+'</li>').join('')+'</ul>'
+  :'<h3>No fix needed</h3><p>This member already gains under the new rules. Protect it: keep recognition visible and avoid further cuts.</p>';
+ $('ins').innerHTML='<div class="ic"><p class="k">Segment and means-end value</p><h3>'+s[0]+'</h3><p>The ladder likely ends in: <b>'+s[1]+'</b>.</p><p class="cap">Hypothesis from public member comments; validate with laddering interviews (Reynolds &amp; Gutman, 1988).</p></div>'
+  +'<div class="ic"><p class="k">Concepts at work</p><ul>'+c.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
+  +'<div class="ic"><p class="k">Biggest felt lift</p>'+rec+'</div>';
+}
+
+const vf=$('vfs');
+function draw(){
+ const W=vf.clientWidth,H=vf.clientHeight,r=cur;if(!W||!r)return;
+ const xm=Math.max(10,Math.abs(r.L),Math.abs(r.D))*1.25,ym=Math.abs(V(-xm)),pad=14,y0=H*0.36,k=(H-pad-y0)/ym;
+ const X=x=>W/2+x/xm*(W/2-pad),Y=y=>y0-y*k,sm=W<520;
+ let d='';for(let i=0;i<=120;i++){const x=-xm+2*xm*i/120;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(V(x)).toFixed(1)}
+ const dot=(x,c,lab,up)=>{const px=X(x),py=Y(V(x)),anchor=x<0?'start':'end',tx=px+(x<0?12:-12);return '<circle cx="'+px+'" cy="'+py+'" r="7" style="fill:'+c+'"/><text x="'+tx+'" y="'+(py+(up?-12:22))+'" text-anchor="'+anchor+'" style="fill:'+c+';font:700 13px DM Sans,sans-serif">'+lab+'</text>'};
+ vf.innerHTML='<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+y0+'" y2="'+y0+'" style="stroke:var(--line);stroke-width:2"/><line x1="'+W/2+'" x2="'+W/2+'" y1="'+pad+'" y2="'+(H-pad)+'" style="stroke:var(--line);stroke-width:2"/>'
+  +'<path d="'+d+'" style="fill:none;stroke:var(--goldt);stroke-width:3.5;stroke-linecap:round"/>'
+  +'<text x="'+(W/2+8)+'" y="'+(pad+12)+'" style="fill:var(--soft);font:12px DM Sans,sans-serif">felt value</text>'
+  +'<text x="'+(W-pad)+'" y="'+(y0-8)+'" text-anchor="end" style="fill:var(--soft);font:12px DM Sans,sans-serif">'+(sm?'gain':'gain, $ a year')+'</text>'
+  +'<text x="'+pad+'" y="'+(y0-8)+'" style="fill:var(--soft);font:12px DM Sans,sans-serif">'+(sm?'loss':'loss, $ a year')+'</text>'
+  +dot(r.L,r.L<0?'var(--loss)':'var(--sbt)',sm?'cut':'rewards change '+usd(r.L,true),r.L>=0)
+  +(Math.abs(r.D-r.L)>0.5?dot(r.D,r.D<0?'var(--loss)':'var(--sbt)',sm?'net':'net '+usd(r.D,true),r.D>=0):'');
+}
+const ro=new ResizeObserver(draw);ro.observe(vf);
+
+function sync(){['v','t','d','m'].forEach(k=>$(k).value=st[k]);$('r').checked=st.r;
+ $('presets').querySelectorAll('.chip').forEach((b,i)=>b.setAttribute('aria-pressed',i===preset));render()}
+$('presets').innerHTML=P.map((p,i)=>'<button type="button" class="chip" data-i="'+i+'">'+p.n+'</button>').join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;preset=+b.dataset.i;st={...P[preset]};sync()});
+['v','t','d','m'].forEach(k=>$(k).addEventListener('input',e=>{st[k]=+e.target.value;preset=-1;$('presets').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed','false'));render()}));
+$('r').addEventListener('change',e=>{st.r=e.target.checked;preset=-1;sync()});
+['f1','f2','f3'].forEach(k=>$(k).addEventListener('change',render));
+$('ctl').addEventListener('submit',e=>e.preventDefault());
+sync();
+}
+</script>
+</body>
+</html>
