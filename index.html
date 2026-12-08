@@ -61,6 +61,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 .sw input{width:22px;height:22px;accent-color:var(--sb);margin:2px 0 0;flex:none}
 .sw b{display:block;font-size:15px}.sw span span{display:block;font-size:13px;color:var(--soft);line-height:1.4}
 .sample{font-size:13px;color:var(--soft);margin:0}
+.lnk{font:inherit;font-weight:700;color:var(--sbt);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;min-height:32px}
 </style>
 <div class="wrap">
 <form class="ctl" id="ctl" autocomplete="off">
@@ -75,7 +76,9 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 <label class="sw"><input type="checkbox" id="f1"><span><b>Fix 1 · Road to Gold head start</b><span>+75 Stars toward Gold (endowed progress)</span></span></label>
 <label class="sw"><input type="checkbox" id="f2"><span><b>Fix 2 · Frame each win well</b><span>Thaler’s rules: segregate gains, cancel small losses</span></span></label>
 <label class="sw"><input type="checkbox" id="f3"><span><b>Fix 3 · Smart Reload default</b><span>+0.25 Star per $1 on auto-reloaded spend</span></span></label>
-<p class="sample">Presets are sample members, not real customer data.</p>
+<p class="grp">Manager’s view</p>
+<div class="f"><label for="c">Cost to Starbucks per $1 of free drinks <span class="num" id="co"></span></label><input id="c" type="range" min="0.2" max="1" step="0.05"><small>100% prices every extra Star at the drink it buys (the upper bound). A free drink’s ingredient and labor cost is lower, so set your own estimate.</small></div>
+<p class="sample">Presets are sample members, not real customer data. <button type="button" class="lnk" id="share">Copy a link to this member</button> <span id="shared" role="status"></span></p>
 </form>
 
 <section class="res" aria-live="polite">
@@ -108,6 +111,18 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 .bar i{position:absolute;top:0;bottom:0;border-radius:8px}
 .bar b{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 .fr.on{font-weight:700}
+.ct td small{display:block;font-size:12px;color:var(--soft);font-weight:400}
+.ct tr.best td{font-weight:700;background:var(--card)}
+.ct tr.best td:first-child{box-shadow:inset 4px 0 0 var(--gold);padding-left:10px}
+.ct tr.tot td{border-top:2px solid var(--line)}
+.callout{border:2px solid var(--gold);border-radius:18px;padding:16px 20px;background:var(--card)}
+.callout .k{font-size:13px;font-weight:700;color:var(--goldt);margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.callout h3{font-size:21px;margin-bottom:6px}
+.callout p{margin:0 0 6px;font-size:15px}
+.callout .vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.callout .vs div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}
+.callout .vs b{display:block;font-family:Fraunces,Georgia,serif;font-size:26px}
+.callout.ok{border-color:var(--line)}
 @media(max-width:520px){.fr{grid-template-columns:minmax(0,1fr) 5em}.fr .bar{grid-column:1/-1;order:3}}
 </style>
 <div class="hero">
@@ -123,6 +138,11 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <div class="fig" id="vf"><svg id="vfs" role="img" aria-label="Prospect theory value function with this member's loss and net change marked"></svg></div>
 <p class="cap">v(x) = x^0.88 for gains and −2.25 × (−x)^0.88 for losses (Tversky &amp; Kahneman, 1992). Results are in “felt dollars,” a relative scale.</p></div>
 <div class="blk"><h3>Same change, three framings</h3><div id="fr"></div><p class="cap" id="frp"></p></div>
+<div id="sur"></div>
+<div class="blk"><h3>What each fix costs, and what it returns</h3>
+<p class="cap">Felt dollars gained per dollar of Stars Starbucks gives away to this member in a year. Best value for money is highlighted.</p>
+<table class="ct"><thead><tr><th>Fix</th><th>Felt lift</th><th>Cost a year</th><th>Felt $ per $1</th></tr></thead><tbody id="ctb"></tbody></table>
+<p class="cap" id="ctp"></p></div>
 </section>
 </div>
 </main>
@@ -145,6 +165,51 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </div>
 </section>
 
+<section class="band sw2">
+<style>
+.sw2 h2,.cal h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
+.sw2 .lead,.cal .lead{max-width:72ch;margin:0 0 20px;color:var(--soft)}
+.tw{overflow-x:auto}
+.sweep{min-width:760px}
+.sweep td,.sweep th{vertical-align:top}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.tag.y{background:var(--card);color:var(--sbt);border:1px solid var(--line)}
+.tag.n{background:var(--gold);color:#14231C}
+</style>
+<div class="wrap">
+<h2>Across our sample members</h2>
+<p class="lead">The same model run on every preset with no fixes switched on, so a manager can compare segments side by side and see where the model disagrees with our team’s plan. Uses the cost and loss-aversion settings above and below.</p>
+<div class="tw"><table class="sweep"><thead><tr><th>Member</th><th>Tier now</th><th>Objective</th><th>Felt</th><th>Biggest felt lift</th><th>Best per $1 of cost</th><th>Framing: team plan vs. model</th></tr></thead><tbody id="swb"></tbody></table></div>
+</div>
+</section>
+
+<section class="band cal">
+<style>
+.cal{background:var(--card);border-block:1px solid var(--line)}
+.cal .wrap>.g2{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3.5vw,52px);align-items:start}
+@media(max-width:860px){.cal .wrap>.g2{grid-template-columns:minmax(0,1fr)}}
+.cal ol{margin:0;padding-left:22px}.cal li{margin-bottom:12px;font-size:15px}
+.cal li b{display:block}
+.lamv{font-size:14px;margin:8px 0 0}
+</style>
+<div class="wrap">
+<h2>Next step: calibrate felt value</h2>
+<p class="lead">Felt dollars here come from published lab estimates, not from Starbucks members. Before a manager acts on them, a small study should measure how much this program’s members really weigh the cut. Until then, test how sensitive the answers are.</p>
+<div class="g2">
+<div class="ic">
+<div class="f"><label for="lam">Loss aversion, λ <span class="num" id="lamo"></span></label><input id="lam" type="range" min="1" max="3.5" step="0.05"><small>2.25 is Tversky &amp; Kahneman’s median. 1 means losses and gains weigh the same.</small></div>
+<p class="lamv" id="lamp"></p>
+<button type="button" class="lnk" id="lamr">Reset to 2.25</button>
+</div>
+<ol>
+<li><b>Survey to estimate λ for this program</b>Show about 300 members, split by tier, their own before-and-now numbers. Ask what Starbucks would need to give back for them to feel as well off as before (willingness to accept), and how they rate the change. Fit λ and α to their answers and enter them here.</li>
+<li><b>Framing experiment on Green members</b>Randomly send one combined announcement, each perk as its own message, or a two-sided message. Measure satisfaction and intent to stay. This directly tests the model’s surprise: that casual members prefer one combined message.</li>
+<li><b>12-week field test of Fixes 1 and 3</b>Roll out the Road to Gold head start and Smart Reload default against a holdout group. Track visits, reloads, Gold upgrades and Stars redeemed, which gives the revenue side that the cost table leaves out.</li>
+</ol>
+</div>
+</div>
+</section>
+
 <section class="band meth">
 <style>
 .meth h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
@@ -162,6 +227,8 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <li>Free Mod Mondays are valued at $0.80 each, a sample assumption. Stars that never expire (Gold and Reserve) are not priced.</li>
 <li>Felt value uses prospect theory’s value function with α = 0.88 and λ = 2.25 (Kahneman &amp; Tversky, 1979; Tversky &amp; Kahneman, 1992). Framings follow Thaler’s mental accounting rules (Thaler, 1985).</li>
 <li>Fix values (a 75-Star head start, a +0.25 Star per $1 Smart Reload bonus) are the team’s proposals, to be tested in a field experiment.</li>
+<li>A fix’s cost is the extra reward value it gives this member in a year, including faster earning after a tier upgrade, times the cost setting. Framing (Fix 2) is treated as free, since it only changes messages. Extra visits or reloads a fix might cause, and the cash float from reloads, are not counted, so costs are conservative.</li>
+<li>“Our team’s plan” for Fix 2 is the deck’s version: deliver each perk as its own win for every member. The model instead applies Thaler’s rule per member and flags where the two differ.</li>
 </ul>
 </details>
 <p class="foot">Classroom prototype for MK 856 Consumer Insights, Boston University, by Vishesh Goyal, Arshdeep Singh Oberoi, Gugan Nagaraj and Ankit Sethia. Not affiliated with or endorsed by Starbucks.</p>
@@ -177,8 +244,11 @@ const P=[
  {n:'Superfan',v:7,t:8,d:7,m:30,r:true},
  {n:'Pays by card',v:2,t:6,d:6.5,m:8,r:false}];
 const FIX={f1:'Fix 1 · Road to Gold',f2:'Fix 2 · Framing each win',f3:'Fix 3 · Smart Reload default'};
+const SHORT={f1:'Fix 1 · Road to Gold',f2:'Fix 2 · Framing',f3:'Fix 3 · Smart Reload'};
 const SEG={Green:['Green · casual or new','A good deal'],Gold:['Gold · regular','Being valued for a routine'],Reserve:['Reserve · superfan','Status and recognition']};
-const V=x=>x>=0?Math.pow(x,.88):-2.25*Math.pow(-x,.88);
+const LAM0=2.25;
+const opt={c:1,lam:LAM0};
+const V=x=>x>=0?Math.pow(x,.88):-opt.lam*Math.pow(-x,.88);
 const usd=(x,sign)=>{const a=Math.abs(x),s=a>=1000?Math.round(a).toLocaleString('en-US'):a.toFixed(2);return (x<-0.005?'−':(sign&&x>0.005?'+':''))+'$'+s};
 const n0=x=>Math.round(x).toLocaleString('en-US');
 const pct=(a,b)=>b?((a-b)/b*100):0;
@@ -199,20 +269,45 @@ function calc(s,f){
   vpOld:Math.ceil(200/(s.t*rateOld)),vpNew:Math.ceil(200/(s.t*rate))};
 }
 const fixes=()=>({f1:$('f1').checked,f2:$('f2').checked,f3:$('f3').checked});
+const NONE={f1:false,f2:false,f3:false};
+
+/* Cost side: felt lift, $ cost to Starbucks and felt $ per $1 for each fix and all three */
+function econ(s){
+ const b=calc(s,NONE);
+ const row=(k,o)=>{const r=calc(s,o),lift=r.felt-b.felt,cost=Math.max(0,(r.vNew-b.vNew)*opt.c),stars=r.sNew-b.sNew;
+  const ratio=cost>0.005?lift/cost:(lift>0.05?Infinity:0);
+  return {k,lift,cost,stars,ratio,tier:r.tier}};
+ const rows=['f1','f2','f3'].map(k=>row(k,{...NONE,[k]:true}));
+ const all=row('all',{f1:true,f2:true,f3:true});
+ const byLift=[...rows].sort((x,y)=>y.lift-x.lift);
+ const useful=rows.filter(x=>x.lift>0.05);
+ const byRatio=[...useful].sort((x,y)=>y.ratio-x.ratio||y.lift-x.lift);
+ return {b,rows,all,byLift,byRatio};
+}
+const ratioTxt=x=>x.ratio===Infinity?'Free':x.lift<=0.05?'No effect':x.ratio.toFixed(2);
+
+/* Team plan for framing (the deck's Fix 2): segregate every win for every member */
+function framing(r){
+ const model=r.seg>r.integ?'seg':'integ';
+ return {model,team:'seg',differs:model!=='seg'&&r.integ-r.seg>0.05,gap:r.integ-r.seg};
+}
 
 const cup='<svg viewBox="0 0 22 30" aria-hidden="true"><path class="cb" d="M3 8h16l-2 20H5z"/><rect class="cl" x="2" y="4" width="18" height="4" rx="2"/><rect class="cs" x="4.2" y="14" width="13.6" height="7"/></svg>';
 const star='<svg class="st" viewBox="0 0 30 30" aria-hidden="true"><polygon class="sf" points="15,1 19,10.5 29,11.2 21.4,17.8 23.8,28 15,22.6 6.2,28 8.6,17.8 1,11.2 11,10.5"/></svg>';
 const stamps=n=>{const k=Math.min(n,48);return cup.repeat(k)+(n>k?'<em>+'+(n-k)+' more</em>':'')+star+'<em>'+n+' visits</em>'};
 
 function render(){
- const f=fixes(),r=calc(st,f),b=calc(st,{f1:false,f2:false,f3:false});cur=r;
+ const f=fixes(),r=calc(st,f),e=econ(st),b=e.b;cur=r;
  $('vo').textContent=st.v.toFixed(2).replace(/\.?0+$/,'');$('to').textContent=usd(st.t);$('do').textContent=usd(st.d);$('mo').textContent=st.m;
+ $('co').textContent=Math.round(opt.c*100)+'%';$('lamo').textContent=opt.lam.toFixed(2);
  const o=$('obj');o.textContent=usd(r.D,true);o.className='n num '+(r.D<-0.005?'neg':'pos');
  $('objp').textContent='Rewards '+usd(r.L,true)+', Free Mod Mondays '+usd(r.G,true)+', on '+usd(r.spend)+' of spending.';
  const fe=$('felt');fe.textContent=sgn(r.felt);fe.className='n num '+(r.felt<-0.05?'neg':'pos');
- const anyFix=f.f1||f.f2||f.f3;
- $('feltp').textContent=anyFix?'Felt dollars with fixes. Without them: '+sgn(b.felt)+' ('+(r.felt-b.felt>=0?'+':'−')+Math.abs(r.felt-b.felt).toFixed(1)+' from the fixes).'
-  :(r.D<0?'Felt dollars. Losses weigh about 2.25× gains, so the cut hurts more than its price tag.':'Felt dollars. This member comes out ahead on the new rules.');
+ const anyFix=f.f1||f.f2||f.f3,fm=framing(r);
+ let fp=anyFix?'Felt dollars with fixes. Without them: '+sgn(b.felt)+' ('+(r.felt-b.felt>=0?'+':'−')+Math.abs(r.felt-b.felt).toFixed(1)+' from the fixes).'
+  :(r.D<0?'Felt dollars. Losses weigh about '+opt.lam.toFixed(2)+'× gains, so the cut hurts more than its price tag.':'Felt dollars. This member comes out ahead on the new rules.');
+ if(f.f2&&fm.model==='integ')fp+=' Fix 2 adds nothing here: one combined message is already the best framing for this member.';
+ $('feltp').textContent=fp;
  const t=$('tier');t.textContent=r.tier+' tier';t.className='tier t-'+r.tier;
  $('tierp').textContent='Earns '+r.rate.toFixed(2).replace(/0$/,'')+' Stars per $1 now vs. '+r.rateOld+' before.';
  const rows=[
@@ -222,15 +317,39 @@ function render(){
   ['Free Mod Mondays','—',usd(r.G),null]];
  $('tb').innerHTML=rows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num">'+x[2]+'</td><td class="num '+(x[3]==null?'pos':x[3]<-0.5?'neg':'pos')+'">'+(x[3]==null?'new':(x[3]>0.5?'+':x[3]<-0.5?'−':'')+Math.abs(x[3]).toFixed(0)+'%')+'</td></tr>').join('');
  $('s0').innerHTML=stamps(r.vpOld);$('s1').innerHTML=stamps(r.vpNew);
- const fr=[['Only the cut is noticed',r.only,'What the headlines and TikToks framed'],['Netted together',r.integ,'One announcement: gains cancel against the cut'],['Each win its own moment',r.seg,'Gains delivered and felt one by one']];
+ const fr=[['Only the cut is noticed',r.only,'What the headlines and TikToks framed'],['Netted together',r.integ,'One announcement: gains cancel against the cut'],['Each win its own moment',r.seg,'Gains delivered and felt one by one (our team’s plan)']];
  const mx=Math.max(1,...fr.map(x=>Math.abs(x[1])));
  const best=r.seg>r.integ?2:1;
  $('fr').innerHTML=fr.map((x,i)=>{const w=Math.abs(x[1])/mx*50,neg=x[1]<0;return '<div class="fr'+(i===best?' on':'')+'"><div>'+x[0]+'<div class="cap">'+x[2]+'</div></div><div class="bar"><i style="'+(neg?'right:50%':'left:50%')+';width:'+w.toFixed(1)+'%;background:'+(neg?'var(--loss)':'var(--sb)')+'"></i><b></b></div><div class="val num '+(neg?'neg':'pos')+'">'+sgn(x[1])+'</div></div>'}).join('');
  $('frp').textContent=best===2?'Thaler’s rule for this member: segregate. The gains are small next to the loss, so each one should land as its own “silver lining.”':'Thaler’s rule for this member: integrate. The gains nearly cancel the loss, so one netted message feels better than separate ones.';
- insights(r,b,f);draw();
+ surprise(r,fm);costTable(e);insights(r,b,f,e);sweep();lamNote();draw();
 }
 
-function insights(r,b,f){
+function surprise(r,fm){
+ const el=$('sur');
+ if(fm.differs){
+  el.innerHTML='<div class="callout"><p class="k">The model disagrees with our plan</p><h3>For this member, one combined message beats framing each win</h3>'
+   +'<div class="vs"><div>Our team’s plan: each perk its own win<b class="num '+(r.seg<0?'neg':'pos')+'">'+sgn(r.seg)+'</b></div><div>Model’s pick: one netted message<b class="num '+(r.integ<0?'neg':'pos')+'">'+sgn(r.integ)+'</b></div></div>'
+   +'<p>The perks ('+usd(r.G)+' a year) nearly cancel the '+usd(-r.L)+' cut. Netted together, the small remaining loss sits on the flat part of the value curve. Split apart, the full cut is felt at '+opt.lam.toFixed(2)+'× while each small perk barely registers. So segregating would cost this member '+fm.gap.toFixed(1)+' felt dollars, and switching on Fix 2 changes nothing because the default message is already the better one.</p>'
+   +'<p class="cap">This is a hypothesis to test, not a verdict: the framing experiment in “Next step” would settle it.</p></div>';
+ }else{
+  el.innerHTML='<div class="callout ok"><p class="k">Model vs. our plan</p><p>For this member the model agrees with our team: deliver each perk as its own win ('+sgn(r.seg)+' vs. '+sgn(r.integ)+' felt dollars netted).</p></div>';
+ }
+}
+
+function costTable(e){
+ const best=e.byRatio[0]&&e.byRatio[0].k;
+ const tr=(x,name)=>'<tr class="'+(x.k===best?'best':'')+(x.k==='all'?' tot':'')+'"><td>'+name+(x.stars>0.5?'<small>'+n0(x.stars)+' extra Stars'+(x.tier!==e.b.tier?', reaches '+x.tier:'')+'</small>':x.k==='f2'?'<small>Messaging only</small>':'')+'</td>'
+  +'<td class="num '+(x.lift>0.05?'pos':x.lift<-0.05?'neg':'')+'">'+sgn(x.lift)+'</td><td class="num">'+(x.cost>0.005?usd(x.cost):'$0')+'</td><td class="num">'+ratioTxt(x)+'</td></tr>';
+ $('ctb').innerHTML=e.rows.map(x=>tr(x,FIX[x.k])).join('')+tr(e.all,'All three together');
+ const top=e.byLift[0],eff=e.byRatio[0];let p;
+ if(!eff)p='No fix lifts this member’s felt value, so there is nothing to buy here.';
+ else if(top.k===eff.k)p=FIX[top.k]+' gives both the biggest lift and the best return for this member.';
+ else p=FIX[top.k]+' gives the biggest lift ('+sgn(top.lift)+') but costs '+usd(top.cost)+' a year. '+FIX[eff.k]+' returns the most per dollar'+(eff.ratio===Infinity?', since it costs nothing':' ('+eff.ratio.toFixed(2)+' felt $ per $1)')+'.';
+ $('ctp').textContent=p;
+}
+
+function insights(r,b,f,e){
  const s=SEG[r.tier],c=[];
  if(r.L<0)c.push('<b>Loss aversion</b>: a '+usd(-r.L)+' cut in rewards outweighs equal-sized perks.');
  if(st.r&&r.L<0)c.push('<b>Reference dependence</b>: the old 2 Stars per $1 is the benchmark.');
@@ -239,13 +358,31 @@ function insights(r,b,f){
  if(r.tier==='Green')c.push('<b>Habit still forming</b> (Wood &amp; Neal, 2009): rewards matter most to this member.');
  if(r.tier==='Reserve')c.push('<b>Vertical status signal</b>: the elite card and faster earning confer status.');
  if(r.tier==='Gold')c.push('<b>Compromise effect</b>: Gold is the middle option most members should aim for.');
- const lifts=Object.keys(FIX).map(k=>{const o={f1:false,f2:false,f3:false};o[k]=true;return [k,calc(st,o).felt-b.felt]}).sort((x,y)=>y[1]-x[1]);
- const top=lifts[0];
- const rec=top[1]>0.05?'<h3>'+FIX[top[0]]+'</h3><p>Adds '+top[1].toFixed(1)+' felt dollars a year for this member, the most of the three.</p><ul>'+lifts.map(x=>'<li>'+FIX[x[0]]+': '+(x[1]>=0?'+':'−')+Math.abs(x[1]).toFixed(1)+'</li>').join('')+'</ul>'
-  :'<h3>No fix needed</h3><p>This member already gains under the new rules. Protect it: keep recognition visible and avoid further cuts.</p>';
+ if(framing(r).differs)c.push('<b>Mental accounting</b> (Thaler, 1985): gains that nearly cancel a loss should be integrated, not segregated.');
+ const top=e.byLift[0],eff=e.byRatio[0];
+ let rec;
+ if(top.lift<=0.05)rec='<h3>No fix needed</h3><p>This member already gains under the new rules. Protect it: keep recognition visible and avoid further cuts.</p>';
+ else{
+  rec='<h3>'+FIX[top.k]+'</h3><p>Biggest lift: '+sgn(top.lift)+' felt dollars a year'+(top.cost>0.005?', at '+usd(top.cost)+' in Stars.':', at no cost.')+'</p>';
+  if(eff&&eff.k!==top.k)rec+='<p><b>Best value for money:</b> '+FIX[eff.k]+(eff.ratio===Infinity?', free, for '+sgn(eff.lift)+'.':', '+eff.ratio.toFixed(2)+' felt $ per $1.')+'</p>';
+  rec+='<ul>'+e.byLift.map(x=>'<li>'+FIX[x.k]+': '+sgn(x.lift)+(x.cost>0.005?' for '+usd(x.cost):' for $0')+'</li>').join('')+'</ul>';
+ }
  $('ins').innerHTML='<div class="ic"><p class="k">Segment and means-end value</p><h3>'+s[0]+'</h3><p>The ladder likely ends in: <b>'+s[1]+'</b>.</p><p class="cap">Hypothesis from public member comments; validate with laddering interviews (Reynolds &amp; Gutman, 1988).</p></div>'
   +'<div class="ic"><p class="k">Concepts at work</p><ul>'+c.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
-  +'<div class="ic"><p class="k">Biggest felt lift</p>'+rec+'</div>';
+  +'<div class="ic"><p class="k">Which fix to fund</p>'+rec+'</div>';
+}
+
+function sweep(){
+ $('swb').innerHTML=P.map(p=>{const e=econ(p),b=e.b,fm=framing(b),top=e.byLift[0],eff=e.byRatio[0];
+  return '<tr><td>'+p.n+'</td><td>'+b.tier+'</td><td class="num '+(b.D<-0.005?'neg':'pos')+'">'+usd(b.D,true)+'</td><td class="num '+(b.felt<-0.05?'neg':'pos')+'">'+sgn(b.felt)+'</td>'
+   +'<td>'+(top.lift>0.05?SHORT[top.k]+' <span class="num">('+sgn(top.lift)+')</span>':'None needed')+'</td>'
+   +'<td>'+(eff?SHORT[eff.k]+' <span class="num">('+ratioTxt(eff)+')</span>':'—')+'</td>'
+   +'<td>'+(fm.differs?'<span class="tag n">Differs</span> model says one combined message':'<span class="tag y">Agrees</span> each win its own moment')+'</td></tr>'}).join('');
+}
+
+function lamNote(){
+ const c=calc(P[0],NONE);
+ $('lamp').innerHTML='At λ = '+opt.lam.toFixed(2)+', the casual member’s '+usd(c.D,true)+' change feels like <b class="num '+(c.felt<0?'neg':'pos')+'">'+sgn(c.felt)+'</b> felt dollars, and the model '+(framing(c).differs?'still recommends one combined message.':'now agrees with segregating each win.');
 }
 
 const vf=$('vfs');
@@ -265,15 +402,36 @@ function draw(){
 }
 const ro=new ResizeObserver(draw);ro.observe(vf);
 
-function sync(){['v','t','d','m'].forEach(k=>$(k).value=st[k]);$('r').checked=st.r;
+/* Shareable link: the member, fixes and settings live in the URL hash */
+const clamp=(x,a,b,dflt)=>isFinite(x)?Math.min(b,Math.max(a,x)):dflt;
+function readHash(){
+ const h=new URLSearchParams(location.hash.slice(1));if(!h.has('v'))return;
+ st={v:clamp(+h.get('v'),0.25,14,1),t:clamp(+h.get('t'),3,20,6),d:clamp(+h.get('d'),3,12,6.5),m:clamp(+h.get('m'),0,52,4),r:h.get('r')==='1'};
+ preset=P.findIndex(p=>['v','t','d','m','r'].every(k=>p[k]===st[k]));
+ const fx=h.get('f')||'';['f1','f2','f3'].forEach(k=>$(k).checked=fx.includes(k[1]));
+ opt.c=clamp(+h.get('c'),0.2,1,1);opt.lam=clamp(+h.get('l'),1,3.5,LAM0);
+}
+function link(){
+ const fx=['f1','f2','f3'].filter(k=>$(k).checked).map(k=>k[1]).join('');
+ const h=new URLSearchParams({v:st.v,t:st.t,d:st.d,m:st.m,r:st.r?1:0,f:fx,c:opt.c,l:opt.lam});
+ return location.href.split('#')[0]+'#'+h;
+}
+$('share').addEventListener('click',()=>{const u=link();history.replaceState(null,'',u);
+ const done=m=>{$('shared').textContent=m;setTimeout(()=>$('shared').textContent='',2500)};
+ navigator.clipboard?navigator.clipboard.writeText(u).then(()=>done('Link copied.'),()=>done('Link is in the address bar.')):done('Link is in the address bar.')});
+
+function sync(){['v','t','d','m'].forEach(k=>$(k).value=st[k]);$('r').checked=st.r;$('c').value=opt.c;$('lam').value=opt.lam;
  $('presets').querySelectorAll('.chip').forEach((b,i)=>b.setAttribute('aria-pressed',i===preset));render()}
 $('presets').innerHTML=P.map((p,i)=>'<button type="button" class="chip" data-i="'+i+'">'+p.n+'</button>').join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;preset=+b.dataset.i;st={...P[preset]};sync()});
 ['v','t','d','m'].forEach(k=>$(k).addEventListener('input',e=>{st[k]=+e.target.value;preset=-1;$('presets').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed','false'));render()}));
 $('r').addEventListener('change',e=>{st.r=e.target.checked;preset=-1;sync()});
 ['f1','f2','f3'].forEach(k=>$(k).addEventListener('change',render));
+$('c').addEventListener('input',e=>{opt.c=+e.target.value;render()});
+$('lam').addEventListener('input',e=>{opt.lam=+e.target.value;render()});
+$('lamr').addEventListener('click',()=>{opt.lam=LAM0;sync()});
 $('ctl').addEventListener('submit',e=>e.preventDefault());
-sync();
+readHash();sync();
 }
 </script>
 </body>
