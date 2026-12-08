@@ -72,7 +72,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 <div class="f"><label for="d">Usual drink price <span class="num" id="do"></span></label><input id="d" type="range" min="3" max="12" step="0.25"><small>What one 200-Star reward buys. The new rules cap it at $10.</small></div>
 <div class="f"><label for="m">Free Mod Mondays used a year <span class="num" id="mo"></span></label><input id="m" type="range" min="0" max="52" step="1"><small>Each valued at $0.80 (sample value).</small></div>
 <label class="sw"><input type="checkbox" id="r"><span><b>Reloads the app in $50 amounts</b><span>Before: +1 Star per $1 loaded. Now: +25 Stars per $50 load.</span></span></label>
-<p class="grp">Test our three fixes</p>
+<p class="grp">Test three proposed fixes</p>
 <label class="sw"><input type="checkbox" id="f1"><span><b>Fix 1 · Road to Gold head start</b><span>+75 Stars toward Gold (endowed progress)</span></span></label>
 <label class="sw"><input type="checkbox" id="f2"><span><b>Fix 2 · Frame each win well</b><span>Thaler’s rules: segregate gains, cancel small losses</span></span></label>
 <label class="sw"><input type="checkbox" id="f3"><span><b>Fix 3 · Smart Reload default</b><span>+0.25 Star per $1 on auto-reloaded spend</span></span></label>
@@ -178,7 +178,7 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </style>
 <div class="wrap">
 <h2>Across our sample members</h2>
-<p class="lead">The same model run on every preset with no fixes switched on, so a manager can compare segments side by side and see where the model disagrees with our team’s plan. Uses the cost and loss-aversion settings above and below.</p>
+<p class="lead">The same model run on every preset with no fixes switched on, so a manager can compare segments side by side and see where the model disagrees with the team project’s plan. Uses the cost and loss-aversion settings above and below.</p>
 <div class="tw"><table class="sweep"><thead><tr><th>Member</th><th>Tier now</th><th>Objective</th><th>Felt</th><th>Biggest felt lift</th><th>Best per $1 of cost</th><th>Framing: team plan vs. model</th></tr></thead><tbody id="swb"></tbody></table></div>
 </div>
 </section>
@@ -228,10 +228,10 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <li>Felt value uses prospect theory’s value function with α = 0.88 and λ = 2.25 (Kahneman &amp; Tversky, 1979; Tversky &amp; Kahneman, 1992). Framings follow Thaler’s mental accounting rules (Thaler, 1985).</li>
 <li>Fix values (a 75-Star head start, a +0.25 Star per $1 Smart Reload bonus) are the team’s proposals, to be tested in a field experiment.</li>
 <li>A fix’s cost is the extra reward value it gives this member in a year, including faster earning after a tier upgrade, times the cost setting. Framing (Fix 2) is treated as free, since it only changes messages. Extra visits or reloads a fix might cause, and the cash float from reloads, are not counted, so costs are conservative.</li>
-<li>“Our team’s plan” for Fix 2 is the deck’s version: deliver each perk as its own win for every member. The model instead applies Thaler’s rule per member and flags where the two differ.</li>
+<li>“The team project’s plan” for Fix 2 is the deck’s version: deliver each perk as its own win for every member. The model instead applies Thaler’s rule per member and flags where the two differ.</li>
 </ul>
 </details>
-<p class="foot">Classroom prototype for MK 856 Consumer Insights, Boston University, by Vishesh Goyal, Arshdeep Singh Oberoi, Gugan Nagaraj and Ankit Sethia. Not affiliated with or endorsed by Starbucks.</p>
+<p class="foot">Prototype extending a course project for MK 856 Consumer Insights, Boston University, built independently by Vishesh Goyal. Not affiliated with or endorsed by Starbucks.</p>
 </div>
 </section>
 
@@ -317,7 +317,7 @@ function render(){
   ['Free Mod Mondays','—',usd(r.G),null]];
  $('tb').innerHTML=rows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num">'+x[2]+'</td><td class="num '+(x[3]==null?'pos':x[3]<-0.5?'neg':'pos')+'">'+(x[3]==null?'new':(x[3]>0.5?'+':x[3]<-0.5?'−':'')+Math.abs(x[3]).toFixed(0)+'%')+'</td></tr>').join('');
  $('s0').innerHTML=stamps(r.vpOld);$('s1').innerHTML=stamps(r.vpNew);
- const fr=[['Only the cut is noticed',r.only,'What the headlines and TikToks framed'],['Netted together',r.integ,'One announcement: gains cancel against the cut'],['Each win its own moment',r.seg,'Gains delivered and felt one by one (our team’s plan)']];
+ const fr=[['Only the cut is noticed',r.only,'What the headlines and TikToks framed'],['Netted together',r.integ,'One announcement: gains cancel against the cut'],['Each win its own moment',r.seg,'Gains delivered and felt one by one (the team project’s plan)']];
  const mx=Math.max(1,...fr.map(x=>Math.abs(x[1])));
  const best=r.seg>r.integ?2:1;
  $('fr').innerHTML=fr.map((x,i)=>{const w=Math.abs(x[1])/mx*50,neg=x[1]<0;return '<div class="fr'+(i===best?' on':'')+'"><div>'+x[0]+'<div class="cap">'+x[2]+'</div></div><div class="bar"><i style="'+(neg?'right:50%':'left:50%')+';width:'+w.toFixed(1)+'%;background:'+(neg?'var(--loss)':'var(--sb)')+'"></i><b></b></div><div class="val num '+(neg?'neg':'pos')+'">'+sgn(x[1])+'</div></div>'}).join('');
@@ -328,12 +328,12 @@ function render(){
 function surprise(r,fm){
  const el=$('sur');
  if(fm.differs){
-  el.innerHTML='<div class="callout"><p class="k">The model disagrees with our plan</p><h3>For this member, one combined message beats framing each win</h3>'
-   +'<div class="vs"><div>Our team’s plan: each perk its own win<b class="num '+(r.seg<0?'neg':'pos')+'">'+sgn(r.seg)+'</b></div><div>Model’s pick: one netted message<b class="num '+(r.integ<0?'neg':'pos')+'">'+sgn(r.integ)+'</b></div></div>'
+  el.innerHTML='<div class="callout"><p class="k">The model disagrees with the team project</p><h3>For this member, one combined message beats framing each win</h3>'
+   +'<div class="vs"><div>Team project’s plan: each perk its own win<b class="num '+(r.seg<0?'neg':'pos')+'">'+sgn(r.seg)+'</b></div><div>Model’s pick: one netted message<b class="num '+(r.integ<0?'neg':'pos')+'">'+sgn(r.integ)+'</b></div></div>'
    +'<p>The perks ('+usd(r.G)+' a year) nearly cancel the '+usd(-r.L)+' cut. Netted together, the small remaining loss sits on the flat part of the value curve. Split apart, the full cut is felt at '+opt.lam.toFixed(2)+'× while each small perk barely registers. So segregating would cost this member '+fm.gap.toFixed(1)+' felt dollars, and switching on Fix 2 changes nothing because the default message is already the better one.</p>'
    +'<p class="cap">This is a hypothesis to test, not a verdict: the framing experiment in “Next step” would settle it.</p></div>';
  }else{
-  el.innerHTML='<div class="callout ok"><p class="k">Model vs. our plan</p><p>For this member the model agrees with our team: deliver each perk as its own win ('+sgn(r.seg)+' vs. '+sgn(r.integ)+' felt dollars netted).</p></div>';
+  el.innerHTML='<div class="callout ok"><p class="k">Model vs. the team project</p><p>For this member the model agrees with the team project: deliver each perk as its own win ('+sgn(r.seg)+' vs. '+sgn(r.integ)+' felt dollars netted).</p></div>';
  }
 }
 
