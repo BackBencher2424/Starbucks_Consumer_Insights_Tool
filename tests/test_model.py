@@ -63,3 +63,36 @@ def test_api(path):
     c = TestClient(app)
     r = c.post(f"/api/{path}", json={})
     assert r.status_code == 200, r.text
+
+
+def test_survey_wide_and_long_formats():
+    from felt_value import survey
+    d = survey.parse(survey.template_csv())
+    assert d["layout"] == "wide" and d["n"] == 6 and d["answers"] == 48
+    d2 = survey.parse("respondent,loss,gain,accept\na,10,20,Yes\na,20,30,No\nb,10,20,\n")
+    assert d2["layout"] == "long" and d2["answers"] == 2 and d2["skipped"] == 1
+
+
+def test_survey_rejects_bad_input():
+    from felt_value import survey
+    with pytest.raises(ValueError):
+        survey.parse("name,age\nx,3\n")
+    with pytest.raises(ValueError):
+        survey.sheet_csv_url("https://evil.example.com/spreadsheets/d/abc")
+    assert survey.sheet_csv_url("https://docs.google.com/spreadsheets/d/AbC_1/edit#gid=7").endswith("/AbC_1/export?format=csv&gid=7")
+
+
+def test_survey_api_recovers_lambda():
+    from felt_value import survey
+    rng = np.random.default_rng(9)
+    head = ["Timestamp"] + [f"You lose ${l} but gain ${g}. Accept?" for l, g in survey.TEMPLATE_OFFERS]
+    rows = [",".join(head)]
+    for i in range(300):
+        rows.append(",".join([str(i)] + ["Yes" if g**0.88 - 2.6 * l**0.88 + rng.logistic(0, 4) > 0 else "No"
+                                         for l, g in survey.TEMPLATE_OFFERS]))
+    r = TestClient(app).post("/api/survey/fit", json={"csv": "\n".join(rows)})
+    assert r.status_code == 200, r.text
+    f = r.json()["fit"]
+    assert f["lam_ci"][0] < 2.6 < f["lam_ci"][1]
+    assert TestClient(app).post("/api/survey/fit", json={"csv": "a,b\n1,2"}).status_code == 422
+    assert TestClient(app).get("/api/survey/template").status_code == 200
