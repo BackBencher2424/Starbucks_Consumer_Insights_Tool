@@ -15,7 +15,12 @@ Live: https://starbucks-consumer-insights-tool.vercel.app/
   | Budget optimizer | Linear program: share of each segment that gets Fix 1, Fix 3 or both, maximizing felt value under a budget; efficient frontier | SciPy (HiGHS) |
   | Survey calibration | Simulated yes/no choice survey; logit model for λ by maximum likelihood with cluster-robust standard errors; log-likelihood profile; sample-size (power) curve | SciPy |
 
-All population and survey data is **synthetic** and labeled as such; it stands in for data a real survey or loyalty export would supply.
+**Real survey responses:** the Survey calibration tab also reads real answers, from an uploaded CSV or a Google Sheets link (`POST /api/survey/fit`), and estimates your members' λ with a 95% CI, compares it with the published 2.25, and checks each offer's acceptance rate against the fitted model. One click uses the estimate in the simulator.
+- Layout: one row per person, one Yes/No column per offer, with the loss and gain in the question text: "You lose $10 a year in free drinks but gain $25 a year in other perks. Would you accept this change?" (Google Forms response sheets work as they are). A long layout with columns `respondent, loss, gain, accept` also works.
+- Template with eight recommended offers: `GET /api/survey/template` (the "Download a template" link).
+- Google Sheets: share as "Anyone with the link: Viewer" or File > Share > Publish to web. Only docs.google.com links are fetched.
+
+All population and survey data in the other tabs is **synthetic** and labeled as such; it stands in for data a real survey or loyalty export would supply.
 
 ## Repo layout
 ```
@@ -26,6 +31,7 @@ felt_value/           the model package
   population.py       synthetic members, K-means segmentation, segment profiles
   uncertainty.py      Monte Carlo and tornado
   calibration.py      survey simulation and MLE for λ
+  survey.py           reads real survey exports (wide or long CSV, Google Sheets links)
   optimize.py         budget allocation LP and frontier
 tests/test_model.py   pytest: parity with the web app, estimator recovery, LP budget, API smoke tests
 vercel.json           routes /api/* to the Python function
@@ -37,7 +43,7 @@ dev.py                local server
 ```
 pip install -r requirements.txt uvicorn pytest httpx
 python dev.py           # http://localhost:8000, API docs at /api/docs
-pytest -q               # 11 tests
+pytest -q               # 14 tests
 ```
 
 ## Deploy on Vercel (same project as today)
@@ -59,3 +65,4 @@ If the API isn't reachable, the simulator still works and the lab shows a short 
 - v1: single-member simulator.
 - v2: cost side and model-vs-team callout (Prof. Mazar's feedback, Dec 8, 2026).
 - v3: Python analytics API and lab.
+- v3.1: reads real survey responses (CSV or Google Sheets) to calibrate λ.

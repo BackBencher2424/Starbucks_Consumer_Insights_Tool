@@ -214,6 +214,8 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 .sw3{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:6px 0 0}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;z-index:9;display:none;max-width:260px;line-height:1.35}
+.srv{border:2px solid var(--gold);border-radius:18px;padding:18px 20px;margin-bottom:8px}
+.srv a{color:var(--sbt);font-weight:700}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gold);color:#14231C;margin-left:8px;vertical-align:middle}
 </style>
 <div class="wrap viz">
@@ -268,6 +270,24 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </div>
 
 <div class="pane" id="p-cal">
+<div class="srv">
+<h3>Your survey responses</h3>
+<p class="lead" style="margin:6px 0 12px">Load real answers and the API estimates λ from them. Works with a Google Forms response sheet or any CSV: one row per person, one Yes/No column per offer, with the loss and gain written in the question (“You lose $10 a year in free drinks but gain $25 a year in other perks. Would you accept this change?”). <a href="#" id="srvtpl">Download a template</a> with eight recommended offers.</p>
+<div class="lrow">
+<div class="f"><label for="srvfile">Upload a CSV</label><input id="srvfile" type="file" accept=".csv,text/csv" class="chip" style="width:100%;height:auto;padding:10px"></div>
+<div class="f" style="flex:2"><label for="srvurl">or paste a Google Sheets link</label><div style="display:flex;gap:8px"><input id="srvurl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" class="chip" style="flex:1;font-weight:400;height:44px"><button type="button" class="chip" id="srvgo">Load</button></div><small>Share the sheet as “Anyone with the link: Viewer”, or use File › Share › Publish to web.</small></div>
+</div>
+<p class="status" id="srvst" role="status"></p>
+<div id="srvout" hidden>
+<div class="kpis" id="srvk"></div>
+<div class="g2l">
+<div><h3>Log-likelihood across λ</h3><div class="chart" id="srvp" style="height:220px"></div><p class="labnote">Shaded band: 95% confidence interval (cluster-robust). Dashed line: the published λ of 2.25.</p></div>
+<div><h3>Offers: what people said vs. the fitted model</h3><table><thead><tr><th>Lose</th><th>Gain</th><th>Answers</th><th>Accepted</th><th>Model</th></tr></thead><tbody id="srvt"></tbody></table></div>
+</div>
+<button type="button" class="chip" id="srvuse" style="margin-top:12px">Use this λ in the simulator</button>
+</div>
+</div>
+<h3 style="margin-top:28px">Practice with simulated answers</h3>
 <p class="lead">The professor’s next step, rehearsed with simulated answers. Each respondent sees eight yes/no offers (“you lose $x a year in free drinks but gain $y in perks: accept?”). A logit choice model estimated by maximum likelihood recovers λ. Here the “true” λ is known, so you can check the estimator and size the real survey.</p>
 <div class="lrow">
 <div class="f"><label for="caln">Respondents <span class="num" id="calno"></span></label><input id="caln" type="range" min="50" max="1500" step="50" value="300"></div>
@@ -691,6 +711,35 @@ $('senm').addEventListener('change',labRun);
  const upd=()=>$(o).textContent=f($(i).value);upd();$(i).addEventListener('input',()=>{upd();labSoon()})});
 $('caluse').addEventListener('click',()=>{if(!calCache)return;opt.lam=Math.round(calCache.fit.lam*20)/20;sync();document.getElementById('lam').scrollIntoView({behavior:'smooth',block:'center'})});
 new ResizeObserver(()=>{clearTimeout(labTimer);labTimer=setTimeout(labRun,250)}).observe($('lab'));
+
+/* Real survey responses */
+let srvCache=null;
+async function srvFit(body){
+ if(offline){$('srvst').textContent='Loading responses needs the Python API (run python dev.py, or use the deployed site).';$('srvst').className='status err';return}
+ $('srvst').textContent='Reading responses and estimating λ…';$('srvst').className='status';
+ try{const r=await fetch(API+'/api/survey/fit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw new Error(d.detail||('API '+r.status));srvCache=d;srvShow(d)}
+ catch(e){$('srvst').textContent=e.message;$('srvst').className='status err';$('srvout').hidden=true}
+}
+function srvShow(d){
+ const f=d.fit;
+ $('srvst').innerHTML=(d.warnings.length?'<span class="neg">'+d.warnings.map(esc).join(' ')+'</span> ':'')+'Read '+n0(d.answers)+' answers'+(d.skipped?' (skipped '+d.skipped+' blank or unreadable)':'')+'.';
+ $('srvout').hidden=false;
+ $('srvk').innerHTML=kpi('Your members’ λ',f.lam.toFixed(2),'95% CI '+f.lam_ci[0].toFixed(2)+' to '+f.lam_ci[1].toFixed(2))
+  +kpi('vs. published λ','2.25',f.lam_ci[0]>2.25?'your members are more loss-averse':f.lam_ci[1]<2.25?'your members are less loss-averse':'not significantly different')
+  +kpi('Respondents',n0(d.respondents),pctf(d.accept_rate)+' of answers were Yes');
+ lineChart($('srvp'),f.profile.lam,f.profile.loglik,{band:f.lam_ci,xl:'λ',yl:'log-likelihood',xf:v=>v.toFixed(1),yf:v=>n0(v),
+  marks:[{x:f.lam,t:'estimate',right:f.lam>=2.25},{x:2.25,t:'published',dash:true,c:'var(--soft)',low:true,right:f.lam<2.25}],aria:'Log-likelihood profile for loss aversion from your survey'});
+ const P=(l,g)=>1/(1+Math.exp(-(Math.pow(g,f.alpha)-f.lam*Math.pow(l,f.alpha))/f.tau));
+ $('srvt').innerHTML=d.offers.map(o=>'<tr><td class="num">$'+o.loss+'</td><td class="num">$'+o.gain+'</td><td class="num">'+o.answers+'</td><td class="num">'+pctf(o.accept_rate)+'</td><td class="num">'+pctf(P(o.loss,o.gain))+'</td></tr>').join('');
+}
+$('srvfile').addEventListener('change',e=>{const fl=e.target.files[0];if(!fl)return;
+ if(fl.size>5e6){$('srvst').textContent='That file is larger than 5 MB.';$('srvst').className='status err';return}
+ fl.text().then(t=>srvFit({csv:t}))});
+$('srvgo').addEventListener('click',()=>{const u=$('srvurl').value.trim();if(u)srvFit({sheet_url:u})});
+$('srvurl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('srvgo').click()}});
+$('srvtpl').addEventListener('click',e=>{e.preventDefault();if(offline){$('srvst').textContent='The template comes from the Python API.';return}location.href=API+'/api/survey/template'});
+$('srvuse').addEventListener('click',()=>{if(!srvCache)return;opt.lam=Math.min(3.5,Math.max(1,Math.round(srvCache.fit.lam*20)/20));sync();document.getElementById('lam').scrollIntoView({behavior:'smooth',block:'center'})});
 readHash();sync();
 }
 </script>
