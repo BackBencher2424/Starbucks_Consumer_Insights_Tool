@@ -17,7 +17,10 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from felt_value.model import Params, PRESETS
-from felt_value import population as pop, uncertainty as unc, calibration as cal, optimize as opt
+from felt_value import population as pop, uncertainty as unc, calibration as cal, optimize as opt, survey as srv
+from fastapi import HTTPException
+from fastapi.responses import PlainTextResponse
+import urllib.request
 
 app = FastAPI(title="Starbucks Rewards - Value Simulator API", version="3.0",
               docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
@@ -163,3 +166,58 @@ def calibrate(req: CalReq):
     return clean({"fit": f, "truth": {"lam": req.true_lam}, "power": pw,
                   "sample_questions": [{"loss": float(x), "gain": float(y), "accept": bool(a)}
                                        for x, y, a in list(zip(data["x"], data["y"], data["accept"]))[:8]]})
+
+
+class SurveyReq(BaseModel):
+    csv: str | None = Field(None, max_length=5_000_000)
+    sheet_url: str | None = Field(None, max_length=2000)
+
+
+def _fetch_sheet(url: str) -> str:
+    req = urllib.request.Request(srv.sheet_csv_url(url), headers={"User-Agent": "value-simulator/3"})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        body = r.read(srv.MAX_BYTES + 1)
+        ctype = r.headers.get("Content-Type", "")
+    if len(body) > srv.MAX_BYTES:
+        raise ValueError("The sheet is larger than 5 MB.")
+    if "text/html" in ctype:
+        raise ValueError("Google returned a sign-in page. Share the sheet as “Anyone with the link: Viewer”, "
+                         "or use File › Share › Publish to web, then paste that link.")
+    return body.decode("utf-8", "replace")
+
+
+@app.post("/api/survey/fit")
+def survey_fit(req: SurveyReq):
+    try:
+        if req.sheet_url:
+            text = _fetch_sheet(req.sheet_url)
+        elif req.csv:
+            text = req.csv
+        else:
+            raise ValueError("Upload a CSV file or paste a Google Sheets link.")
+        d = srv.parse(text)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except Exception:
+        raise HTTPException(502, "Couldn't download that sheet. Check that the link is shared or published.")
+    warnings = []
+    rate = float(d["accept"].mean())
+    if rate in (0.0, 1.0):
+        raise HTTPException(422, "Every answer is the same (all Yes or all No), so λ can't be estimated. "
+                                 "Use offers with a wider range of losses and gains.")
+    if d["n"] < 30:
+        warnings.append(f"Only {d['n']} respondents so far: treat the estimate as preliminary (aim for 200+).")
+    if len({(o['loss'], o['gain']) for o in d["offers"]}) < 4:
+        warnings.append("Fewer than four different offers: λ is identified mainly by spread in the offers.")
+    f = cal.fit(d)
+    if f["lam"] > 7.5 or f["lam"] < 0.35:
+        warnings.append("The estimate hit the edge of the allowed range; the offers may be too lopsided.")
+    return clean({"fit": f, "respondents": d["n"], "answers": d["answers"], "skipped": d["skipped"],
+                  "layout": d["layout"], "questions": d["questions"], "offers": d["offers"],
+                  "accept_rate": rate, "warnings": warnings, "published_lam": 2.25})
+
+
+@app.get("/api/survey/template", response_class=PlainTextResponse)
+def survey_template():
+    return PlainTextResponse(srv.template_csv(), media_type="text/csv",
+                             headers={"Content-Disposition": 'attachment; filename="survey-template.csv"'})
