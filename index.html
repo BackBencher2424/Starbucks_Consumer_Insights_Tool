@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rewards Felt-Value Simulator</title>
+<title>Starbucks Rewards - Value Simulator</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..700&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
 /* VOICE: a sharp consumer-insights instrument with coffeehouse warmth
@@ -36,7 +36,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 </style>
 <div class="wrap">
 <div>
-<h1>Rewards felt-value simulator</h1>
+<h1>Starbucks Rewards - Value Simulator</h1>
 <p>A consumer-insights tool for the 2026 Starbucks Rewards overhaul: what a member objectively gains or loses, and how prospect theory says it feels.</p>
 </div>
 <svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="104" fill="#1E4D3A"/><circle cx="120" cy="120" r="91" fill="none" stroke="#C9A23A" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/><path d="M98 92c-12-14 12-22 0-38M118 88c-12-14 12-22 0-38M138 92c-12-14 12-22 0-38" stroke="#F3E6CF" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="118" cy="184" rx="66" ry="10" fill="#C9A23A"/><path d="M158 120h6a20 20 0 0 1 0 40h-6" stroke="#FBF8F2" stroke-width="11" fill="none"/><rect x="70" y="104" width="90" height="76" rx="14" fill="#FBF8F2"/><rect x="70" y="128" width="90" height="26" fill="#00704A"/><ellipse cx="115" cy="106" rx="45" ry="8" fill="#6B4226"/><polygon points="115,130 118.5,137.4 126.4,138.1 120.4,143.3 122.2,151.1 115,147 107.8,151.1 109.6,143.3 103.6,138.1 111.5,137.4" fill="#C9A23A"/></svg>
@@ -183,6 +183,108 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </div>
 </section>
 
+<section class="band lab" id="lab">
+<style>
+.lab h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
+.lab .lead{max-width:76ch;margin:0 0 18px;color:var(--soft)}
+.viz{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2}
+:root[data-theme=dark] .viz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .viz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tabs button[aria-selected=true]{background:var(--sb);border-color:var(--sb);color:#fff}
+.pane{display:none}.pane.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:16px;padding:14px 16px}
+.kpi .k{font-size:13px;font-weight:700;color:var(--soft)}
+.kpi b{display:block;font-family:Fraunces,Georgia,serif;font-size:30px;line-height:1.1;margin-top:4px}
+.kpi small{font-size:12px;color:var(--soft)}
+.g2l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.g2l{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative;width:100%;height:280px}.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart text{font:12px 'DM Sans',sans-serif;fill:var(--soft)}
+.chart .lbl{fill:var(--ink);font-weight:700}
+.chart .ax{stroke:var(--line);stroke-width:1.5}
+.chart .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.chart .hit:hover{opacity:.75}
+.labnote{font-size:13px;color:var(--soft);margin:8px 0 0}
+.status{font-size:14px;color:var(--soft);min-height:22px}
+.status.err{color:var(--loss)}
+.lrow{display:flex;flex-wrap:wrap;gap:18px;align-items:end;margin-bottom:14px}
+.lrow .f{min-width:200px;flex:1}
+.sw3{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:6px 0 0}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;z-index:9;display:none;max-width:260px;line-height:1.35}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gold);color:#14231C;margin-left:8px;vertical-align:middle}
+</style>
+<div class="wrap viz">
+<h2>Analytics lab <span class="badge">Python API</span></h2>
+<p class="lead">The simulator above is one member under fixed assumptions. The lab runs the same model in Python (NumPy, pandas, scikit-learn, SciPy) to add uncertainty, a synthetic population, segmentation, a budget optimizer and a survey calibration. All population and survey data here is <b>synthetic</b>, generated from stated assumptions, because no Starbucks customer-level data is public.</p>
+<div class="tabs" role="tablist" id="tabs">
+<button class="chip" role="tab" data-p="unc" aria-selected="true">Uncertainty</button>
+<button class="chip" role="tab" data-p="sen" aria-selected="false">Sensitivity</button>
+<button class="chip" role="tab" data-p="pop" aria-selected="false">Population &amp; segments</button>
+<button class="chip" role="tab" data-p="opt" aria-selected="false">Budget optimizer</button>
+<button class="chip" role="tab" data-p="cal" aria-selected="false">Survey calibration</button>
+</div>
+<p class="status" id="labst" role="status"></p>
+
+<div class="pane on" id="p-unc">
+<p class="lead">Monte Carlo for the member above: 3,000 draws of loss aversion, curvature, the cost of a free drink and the value of a Free Mod Monday from triangular priors. Instead of one number, you get a range and the probability that each fix is the best buy.</p>
+<div class="kpis" id="unck"></div>
+<div class="g2l"><div><h3>Felt change across draws</h3><div class="chart" id="unch"></div><p class="labnote" id="unchn"></p></div>
+<div><h3>How often each fix is the best value</h3><table><thead><tr><th>Fix</th><th>Felt lift (P10–P90)</th><th>Cost (P10–P90)</th><th>P(best per $1)</th></tr></thead><tbody id="unct"></tbody></table><p class="labnote">P10–P90: 80% of draws fall in this range.</p></div></div>
+</div>
+
+<div class="pane" id="p-sen">
+<div class="lrow"><div class="f"><label for="senm">Outcome</label>
+<select id="senm" class="chip" style="width:100%"><option value="felt">Felt change (no fixes)</option><option value="f1_lift">Fix 1 felt lift</option><option value="f3_lift">Fix 3 felt lift</option><option value="f1_ratio">Fix 1 felt $ per $1</option><option value="f3_ratio">Fix 3 felt $ per $1</option></select></div></div>
+<h3>Which assumption moves the answer most</h3>
+<div class="chart" id="senc" style="height:240px"></div>
+<p class="labnote" id="senn"></p>
+</div>
+
+<div class="pane" id="p-pop">
+<div class="lrow">
+<div class="f"><label for="popk">Segments (K-means k) <span class="num" id="popko"></span></label><input id="popk" type="range" min="2" max="7" step="1" value="4"></div>
+<div class="f"><label for="popn">Synthetic members <span class="num" id="popno"></span></label><input id="popn" type="range" min="1000" max="20000" step="1000" value="5000"></div>
+</div>
+<div class="kpis" id="popk2"></div>
+<div class="g2l">
+<div><h3>Visits vs. felt change, by segment</h3><div class="chart" id="pops" style="height:320px"></div><div class="legend" id="popl"></div><p class="labnote">600 sampled members. Visits per week on a log scale.</p></div>
+<div><h3>Silhouette by number of segments</h3><div class="chart" id="popsil" style="height:200px"></div><p class="labnote" id="popsiln"></p></div>
+</div>
+<h3 style="margin-top:18px">Segment profiles</h3><p class="labnote" style="margin:0 0 6px">Framing (Fix 2) is free and applied to everyone, so this column compares the two fixes that cost Stars.</p>
+<div class="tw"><table class="sweep"><thead><tr><th>Segment</th><th>Members</th><th>Visits/wk</th><th>Ticket</th><th>Reloads</th><th>Mostly</th><th>Objective</th><th>Felt</th><th>Losing</th><th>Integrate</th><th>Best paid fix (felt $ per $1)</th></tr></thead><tbody id="popt"></tbody></table></div>
+</div>
+
+<div class="pane" id="p-opt">
+<p class="lead">A linear program (SciPy HiGHS) chooses which share of each segment gets Fix 1, Fix 3 or both, to maximize total felt value within a yearly budget. Framing (Fix 2) is free, so it is applied to everyone first.</p>
+<div class="lrow"><div class="f"><label for="optb">Budget per member a year <span class="num" id="optbo"></span></label><input id="optb" type="range" min="0" max="20" step="0.5" value="2"></div></div>
+<div class="kpis" id="optk"></div>
+<div class="g2l">
+<div><h3>Recommended allocation</h3><table><thead><tr><th>Segment</th><th>Gets</th><th>Members</th><th>Felt gain</th><th>Cost</th></tr></thead><tbody id="optt"></tbody></table></div>
+<div><h3>Efficient frontier</h3><div class="chart" id="optf" style="height:240px"></div><p class="labnote">Most felt value reachable at each budget. The dot is your budget. Where the curve flattens, extra spending buys little.</p></div>
+</div>
+</div>
+
+<div class="pane" id="p-cal">
+<p class="lead">The professor’s next step, rehearsed with simulated answers. Each respondent sees eight yes/no offers (“you lose $x a year in free drinks but gain $y in perks: accept?”). A logit choice model estimated by maximum likelihood recovers λ. Here the “true” λ is known, so you can check the estimator and size the real survey.</p>
+<div class="lrow">
+<div class="f"><label for="caln">Respondents <span class="num" id="calno"></span></label><input id="caln" type="range" min="50" max="1500" step="50" value="300"></div>
+<div class="f"><label for="call">True λ in the simulated sample <span class="num" id="callo"></span></label><input id="call" type="range" min="1" max="4" step="0.05" value="2.25"></div>
+<div class="f"><label for="calh">Person-to-person spread in λ <span class="num" id="calho"></span></label><input id="calh" type="range" min="0" max="0.8" step="0.05" value="0.3"></div>
+</div>
+<div class="kpis" id="calk"></div>
+<div class="g2l">
+<div><h3>Log-likelihood across λ</h3><div class="chart" id="calp" style="height:240px"></div><p class="labnote">The peak is the estimate; the shaded band is the 95% confidence interval.</p></div>
+<div><h3>How big a survey is enough</h3><div class="chart" id="calw" style="height:240px"></div><p class="labnote" id="calwn"></p></div>
+</div>
+<button type="button" class="chip" id="caluse" style="margin-top:12px">Use the estimated λ in the simulator</button>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+</section>
+
 <section class="band cal">
 <style>
 .cal{background:var(--card);border-block:1px solid var(--line)}
@@ -228,6 +330,7 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <li>Felt value uses prospect theory’s value function with α = 0.88 and λ = 2.25 (Kahneman &amp; Tversky, 1979; Tversky &amp; Kahneman, 1992). Framings follow Thaler’s mental accounting rules (Thaler, 1985).</li>
 <li>Fix values (a 75-Star head start, a +0.25 Star per $1 Smart Reload bonus) are the team’s proposals, to be tested in a field experiment.</li>
 <li>A fix’s cost is the extra reward value it gives this member in a year, including faster earning after a tier upgrade, times the cost setting. Framing (Fix 2) is treated as free, since it only changes messages. Extra visits or reloads a fix might cause, and the cash float from reloads, are not counted, so costs are conservative.</li>
+<li>Analytics lab: the synthetic population mixes four personas (45% casual, 30% regulars, 10% superfans, 15% card payers) with spread around each; segments are found by K-means on standardized behavior without the persona labels. Monte Carlo priors: λ 1.5–3.0, α 0.70–0.95, cost of a free drink 25–100% of retail, Mod Monday $0.50–$1.20. These are assumptions to replace with real data.</li>
 <li>“The team project’s plan” for Fix 2 is the deck’s version: deliver each perk as its own win for every member. The model instead applies Thaler’s rule per member and flags where the two differ.</li>
 </ul>
 </details>
@@ -322,7 +425,7 @@ function render(){
  const best=r.seg>r.integ?2:1;
  $('fr').innerHTML=fr.map((x,i)=>{const w=Math.abs(x[1])/mx*50,neg=x[1]<0;return '<div class="fr'+(i===best?' on':'')+'"><div>'+x[0]+'<div class="cap">'+x[2]+'</div></div><div class="bar"><i style="'+(neg?'right:50%':'left:50%')+';width:'+w.toFixed(1)+'%;background:'+(neg?'var(--loss)':'var(--sb)')+'"></i><b></b></div><div class="val num '+(neg?'neg':'pos')+'">'+sgn(x[1])+'</div></div>'}).join('');
  $('frp').textContent=best===2?'Thaler’s rule for this member: segregate. The gains are small next to the loss, so each one should land as its own “silver lining.”':'Thaler’s rule for this member: integrate. The gains nearly cancel the loss, so one netted message feels better than separate ones.';
- surprise(r,fm);costTable(e);insights(r,b,f,e);sweep();lamNote();draw();
+ surprise(r,fm);costTable(e);insights(r,b,f,e);sweep();lamNote();draw();if(typeof labSoon==="function")labSoon();
 }
 
 function surprise(r,fm){
@@ -431,6 +534,163 @@ $('c').addEventListener('input',e=>{opt.c=+e.target.value;render()});
 $('lam').addEventListener('input',e=>{opt.lam=+e.target.value;render()});
 $('lamr').addEventListener('click',()=>{opt.lam=LAM0;sync()});
 $('ctl').addEventListener('submit',e=>e.preventDefault());
+/* ---------- Analytics lab: calls the Python API ---------- */
+const API=(new URLSearchParams(location.search).get('api')||'').replace(/\/$/,'');
+const offline=location.protocol==='file:'&&!API;
+const tipEl=$('tip');
+document.addEventListener('mousemove',e=>{if(tipEl.style.display==='block'){tipEl.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tipEl.style.top=(e.clientY+14)+'px'}});
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t){tipEl.innerHTML=t.dataset.tip;tipEl.style.display='block'}});
+document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('[data-tip]'))tipEl.style.display='none'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(x,d=1)=>x==null?'—':(x<-0.05?'−':'')+Math.abs(x).toFixed(d);
+const pctf=x=>Math.round(x*100)+'%';
+const SEGC=i=>'var(--s'+(i%7+1)+')';
+const box=el=>{const r=el.getBoundingClientRect();return [Math.max(r.width,280),r.height]};
+function ticks(a,b,n=5){const span=b-a||1,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>span/x<=n)||mag*10;const out=[];for(let v=Math.ceil(a/step)*step;v<=b+1e-9;v+=step)out.push(+v.toFixed(10));return out}
+function axes(W,H,m,xs,ys,X,Y,xl,yl,xf=v=>v,yf=v=>v){
+ let s='';ys.forEach(v=>{s+='<line class="grid" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(m.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+yf(v)+'</text>'});
+ xs.forEach(v=>{s+='<text x="'+X(v)+'" y="'+(H-m.b+16)+'" text-anchor="middle">'+xf(v)+'</text>'});
+ s+='<line class="ax" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(H-m.b)+'" y2="'+(H-m.b)+'"/>';
+ if(xl)s+='<text x="'+(W-m.r)+'" y="'+(H-4)+'" text-anchor="end">'+xl+'</text>';
+ if(yl)s+='<text x="'+m.l+'" y="10">'+yl+'</text>';
+ return s}
+
+function histChart(el,h,q){
+ const [W,H]=box(el),m={l:44,r:10,t:18,b:34},e=h.edges,c=h.counts,mx=Math.max(...c);
+ const X=v=>m.l+(v-e[0])/(e[e.length-1]-e[0])*(W-m.l-m.r),Y=v=>H-m.b-v/mx*(H-m.t-m.b);
+ let s=axes(W,H,m,ticks(e[0],e[e.length-1],6),ticks(0,mx,4),X,Y,'felt dollars a year','draws',v=>fmt(v,0),v=>v);
+ c.forEach((n,i)=>{const x0=X(e[i])+1,x1=X(e[i+1])-1,mid=(e[i]+e[i+1])/2;if(!n)return;
+  s+='<path class="hit" data-tip="'+fmt(e[i])+' to '+fmt(e[i+1])+' felt $: '+n+' draws" d="M'+x0+' '+(H-m.b)+'V'+(Y(n)+3)+'q0 -3 3 -3h'+Math.max(0,x1-x0-6)+'q3 0 3 3V'+(H-m.b)+'z" style="fill:'+(mid<0?'var(--loss)':'var(--sb)')+'"/>'});
+ [['P10',q.p10],['P50',q.p50],['P90',q.p90]].forEach(([n,v],i)=>{s+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" style="stroke:var(--ink);stroke-width:'+(i==1?2:1)+';stroke-dasharray:'+(i==1?'0':'4 3')+'"/><text class="lbl" x="'+X(v)+'" y="'+(m.t-4)+'" text-anchor="middle">'+n+'</text>'});
+ if(e[0]<0&&e[e.length-1]>0)s+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" class="ax"/>';
+ el.innerHTML='<svg role="img" aria-label="Histogram of felt change across Monte Carlo draws">'+s+'</svg>'}
+
+function tornadoChart(el,t,isRatio){
+ const [W,H]=box(el),m={l:Math.min(210,W*0.42),r:52,t:22,b:30},bars=t.bars,f=isRatio?v=>v==null?'∞':v.toFixed(2):v=>fmt(v);
+ const vals=bars.flatMap(b=>[b.at_low,b.at_high]).filter(v=>v!=null&&isFinite(v)).concat([t.central]);
+ let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo||1)*0.08;lo-=pad;hi+=pad;
+ const X=v=>m.l+(v-lo)/(hi-lo)*(W-m.l-m.r),bh=Math.min(30,(H-m.t-m.b)/bars.length-8);
+ let s='';ticks(lo,hi,5).forEach(v=>{s+='<line class="grid" x1="'+X(v)+'" x2="'+X(v)+'" y1="'+m.t+'" y2="'+(H-m.b)+'"/><text x="'+X(v)+'" y="'+(H-m.b+16)+'" text-anchor="middle">'+(isRatio?v.toFixed(1):fmt(v,0))+'</text>'});
+ bars.forEach((b,i)=>{const y=m.t+i*((H-m.t-m.b)/bars.length)+4,a=b.at_low,c=b.at_high;if(a==null||c==null)return;
+  const x0=X(Math.min(a,c)),x1=X(Math.max(a,c));
+  s+='<text class="lbl" x="'+(m.l-10)+'" y="'+(y+bh/2+4)+'" text-anchor="end">'+esc(b.label)+'</text>';
+  s+='<rect class="hit" data-tip="'+esc(b.label)+': '+b.low_value+' → '+f(a)+'<br>'+b.high_value+' → '+f(c)+'" x="'+x0+'" y="'+y+'" width="'+Math.max(2,x1-x0)+'" height="'+bh+'" rx="4" style="fill:var(--s1)"/>';
+  s+='<text x="'+(Math.max(a,c)===c?x1+6:x0-6)+'" y="'+(y+bh/2+4)+'" text-anchor="'+(Math.max(a,c)===c?'start':'end')+'">'+f(c)+' at high</text>'});
+ s+='<line x1="'+X(t.central)+'" x2="'+X(t.central)+'" y1="'+(m.t-6)+'" y2="'+(H-m.b)+'" style="stroke:var(--ink);stroke-width:2"/><text class="lbl" x="'+X(t.central)+'" y="'+(m.t-10)+'" text-anchor="middle">central '+f(t.central)+'</text>';
+ el.innerHTML='<svg role="img" aria-label="Tornado chart of input sensitivity">'+s+'</svg>'}
+
+function scatterChart(el,pts,names){
+ const [W,H]=box(el),m={l:44,r:12,t:16,b:34};
+ const ys=pts.map(p=>p.felt);let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*0.05;lo-=pad;hi+=pad;
+ const lx=v=>Math.log(v),x0=lx(0.25),x1=lx(14);
+ const X=v=>m.l+(lx(v)-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-lo)/(hi-lo)*(H-m.t-m.b);
+ let s=axes(W,H,m,[0.25,0.5,1,2,4,8,14],ticks(lo,hi,5),X,Y,'visits a week','felt $',v=>v,v=>fmt(v,0));
+ if(lo<0&&hi>0)s+='<line class="ax" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(0)+'" y2="'+Y(0)+'"/>';
+ pts.forEach(p=>{s+='<circle class="hit" data-tip="'+esc(names[p.segment]||'Segment '+(p.segment+1))+'<br>'+p.visits.toFixed(1)+' visits/wk · objective '+fmt(p.objective)+' · felt '+fmt(p.felt)+'" cx="'+X(p.visits).toFixed(1)+'" cy="'+Y(p.felt).toFixed(1)+'" r="4" style="fill:'+SEGC(p.segment)+';stroke:var(--bg);stroke-width:1.5;opacity:.85"/>'});
+ el.innerHTML='<svg role="img" aria-label="Scatter of visits against felt change, colored by segment">'+s+'</svg>'}
+
+function colChart(el,data,hiKey){
+ const [W,H]=box(el),m={l:40,r:10,t:16,b:30},ks=Object.keys(data),mx=Math.max(...Object.values(data))*1.15;
+ const bw=(W-m.l-m.r)/ks.length,Y=v=>H-m.b-v/mx*(H-m.t-m.b);
+ let s=axes(W,H,m,[],ticks(0,mx,4),()=>0,Y,'','silhouette',v=>v,v=>v.toFixed(2));
+ ks.forEach((k,i)=>{const x=m.l+i*bw+bw*0.2,w=bw*0.6,v=data[k];
+  s+='<path class="hit" data-tip="k = '+k+': silhouette '+v.toFixed(3)+'" d="M'+x+' '+(H-m.b)+'V'+(Y(v)+4)+'q0 -4 4 -4h'+(w-8)+'q4 0 4 4V'+(H-m.b)+'z" style="fill:'+(+k===+hiKey?'var(--sb)':'var(--cup)')+'"/><text x="'+(x+w/2)+'" y="'+(H-m.b+16)+'" text-anchor="middle">k='+k+'</text>'});
+ el.innerHTML='<svg role="img" aria-label="Silhouette score by number of segments">'+s+'</svg>'}
+
+function lineChart(el,xs,ys,o){
+ const [W,H]=box(el),m={l:52,r:16,t:18,b:34};
+ let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);if(o.y0!=null)y0=o.y0;const py=(y1-y0||1)*0.08;y1+=py;if(o.y0==null)y0-=py;
+ const X=v=>m.l+(v-x0)/(x1-x0||1)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0||1)*(H-m.t-m.b);
+ let s='';
+ if(o.band)s+='<rect x="'+X(o.band[0])+'" y="'+m.t+'" width="'+Math.max(2,X(o.band[1])-X(o.band[0]))+'" height="'+(H-m.t-m.b)+'" style="fill:var(--gold);opacity:.22"/>';
+ s+=axes(W,H,m,o.xt||ticks(x0,x1,5),ticks(y0,y1,4),X,Y,o.xl,o.yl,o.xf||(v=>v),o.yf||(v=>v));
+ s+='<path d="'+xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join('')+'" style="fill:none;stroke:var(--s1);stroke-width:2.5;stroke-linejoin:round"/>';
+ if(o.pts)xs.forEach((x,i)=>{s+='<circle class="hit" data-tip="'+o.pts(x,ys[i])+'" cx="'+X(x)+'" cy="'+Y(ys[i])+'" r="5" style="fill:var(--s1);stroke:var(--bg);stroke-width:2"/>'});
+ (o.marks||[]).forEach(k=>{s+='<line x1="'+X(k.x)+'" x2="'+X(k.x)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" style="stroke:'+(k.c||'var(--ink)')+';stroke-width:2;stroke-dasharray:'+(k.dash?'4 3':'0')+'"/><text class="lbl" x="'+(X(k.x)+(k.right?6:-6))+'" y="'+(k.low?H-m.b-8:m.t+12)+'" text-anchor="'+(k.right?'start':'end')+'">'+k.t+'</text>'});
+ if(o.dot)s+='<circle cx="'+X(o.dot.x)+'" cy="'+Y(o.dot.y)+'" r="7" style="fill:var(--gold);stroke:var(--bg);stroke-width:2"/>';
+ el.innerHTML='<svg role="img" aria-label="'+esc(o.aria||'Line chart')+'">'+s+'</svg>'}
+
+const kpi=(k,v,sub,cls)=>'<div class="kpi"><div class="k">'+k+'</div><b class="num '+(cls||'')+'">'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+async function api(path,body){
+ const r=await fetch(API+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error('API '+r.status);return r.json()}
+const settings=()=>({lam:opt.lam,cost_basis:opt.c});
+const memberBody=()=>({visits:st.v,ticket:st.t,drink:st.d,mods:st.m,reload:st.r});
+let tab='unc',labTimer=null,labSeq=0;
+function setStatus(t,err){const e=$('labst');e.textContent=t;e.className='status'+(err?' err':'')}
+
+async function runUnc(){
+ const d=await api('member/uncertainty',{member:memberBody(),settings:settings()});
+ const fl=d.felt;
+ $('unck').innerHTML=kpi('Felt change, median',fmt(fl.p50),'P10 '+fmt(fl.p10)+' to P90 '+fmt(fl.p90),fl.p50<0?'neg':'pos')
+  +kpi('Chance it feels like a loss',pctf(d.p_feels_loss),'share of 3,000 draws')
+  +kpi('Objective change',(d.objective.p50<0?'−$':'$')+Math.abs(d.objective.p50).toFixed(2),'varies only with the Mod Monday value');
+ histChart($('unch'),d.histogram,fl);
+ $('unchn').textContent='Bars left of zero (red) are draws where the change feels like a loss.';
+ $('unct').innerHTML=['f1','f2','f3'].map(k=>{const x=d.fixes[k];return '<tr><td>'+FIX[k]+'</td><td class="num">'+fmt(x.lift.p10)+' to '+fmt(x.lift.p90)+'</td><td class="num">$'+x.cost.p10.toFixed(2)+' to $'+x.cost.p90.toFixed(2)+'</td><td class="num"><b>'+pctf(x.p_best_value)+'</b></td></tr>'}).join('')
+  +(d.p_no_fix_helps>0.005?'<tr><td>No fix helps</td><td></td><td></td><td class="num">'+pctf(d.p_no_fix_helps)+'</td></tr>':'');
+}
+async function runSen(){
+ const metric=$('senm').value,d=await api('member/sensitivity',{member:memberBody(),settings:settings(),metric});
+ tornadoChart($('senc'),d,metric.endsWith('ratio'));
+ const top=d.bars[0];
+ $('senn').textContent=top.swing>0?top.label+' matters most: moving it from '+top.low_value+' to '+top.high_value+' swings the answer by '+top.swing.toFixed(2)+'. That is the number a survey should pin down first.':'None of the uncertain inputs changes this outcome.';
+}
+let popCache=null;
+async function runPop(){
+ const k=+$('popk').value,n=+$('popn').value;
+ const d=await api('population',{n,k,settings:settings()});popCache=d;
+ const names={};d.segments.forEach(s=>names[s.segment]=s.name);
+ const t=d.totals;
+ $('popk2').innerHTML=kpi('Members who lose',pctf(t.losers),'objective change below $0')
+  +kpi('Average objective change',(t.objective_mean<0?'−$':'+$')+Math.abs(t.objective_mean).toFixed(2),'per member a year',t.objective_mean<0?'neg':'pos')
+  +kpi('Losses feel',t.loss_amplification.toFixed(2)+'×','felt vs. dollar loss, among losers')
+  +kpi('Model says “integrate”',pctf(t.integrate_share),'one combined message beats separate wins');
+ scatterChart($('pops'),d.sample,names);
+ $('popl').innerHTML=d.segments.map(s=>'<span><i class="sw3" style="background:'+SEGC(s.segment)+'"></i>'+esc(s.name)+'</span>').join('');
+ colChart($('popsil'),d.silhouette,k);
+ $('popsiln').textContent='Silhouette measures how cleanly members separate (−1 to 1). Values near 0.3 mean overlapping clouds, which is typical of real behavior. Agreement with the hidden personas (adjusted Rand index): '+d.ari_vs_personas.toFixed(2)+'.';
+ const best={};d.fixes.filter(f=>(f.fix==='f1'||f.fix==='f3')&&f.lift>0.01).forEach(f=>{const r=f.per_dollar==null?Infinity:f.per_dollar;if(!best[f.segment]||r>best[f.segment].r)best[f.segment]={k:f.fix,r}});
+ $('popt').innerHTML=d.segments.map(s=>'<tr><td><i class="sw3" style="background:'+SEGC(s.segment)+'"></i>'+esc(s.name)+'</td><td class="num">'+n0(s.members)+'</td><td class="num">'+s.visits.toFixed(1)+'</td><td class="num">$'+s.ticket.toFixed(2)+'</td><td class="num">'+pctf(s.reload)+'</td><td>'+esc(s.top_persona)+'</td><td class="num '+(s.objective<0?'neg':'pos')+'">'+usd(s.objective,true)+'</td><td class="num '+(s.felt<0?'neg':'pos')+'">'+fmt(s.felt)+'</td><td class="num">'+pctf(s.losers)+'</td><td class="num">'+pctf(s.integrate)+'</td><td>'+(best[s.segment]?SHORT[best[s.segment].k]+' ('+best[s.segment].r.toFixed(2)+')':'—')+'</td></tr>').join('');
+}
+async function runOpt(){
+ const b=+$('optb').value,d=await api('optimize',{k:+$('popk').value,n:+$('popn').value,settings:settings(),budget_per_member:b});
+ $('optk').innerHTML=kpi('Budget',usd(d.budget).replace('.00',''),usd(b)+' × '+n0(d.members)+' members')
+  +kpi('Spent',usd(d.spent).replace(/\.\d+$/,''),pctf(d.budget?d.spent/d.budget:0)+' of budget')
+  +kpi('Felt value gained',n0(d.felt_gain),d.spent>1?(d.felt_gain/d.spent).toFixed(2)+' felt $ per $1':'framing only','pos');
+ const lab={f1:'Fix 1',f3:'Fix 3','f1+f3':'Fixes 1 + 3'};
+ $('optt').innerHTML=d.allocation.length?d.allocation.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+lab[a.option]+(a.share<0.995?' <small>('+pctf(a.share)+' of segment)</small>':'')+'</td><td class="num">'+n0(a.members)+'</td><td class="num pos">+'+n0(a.lift)+'</td><td class="num">'+usd(a.cost).replace(/\.\d+$/,'')+'</td></tr>').join(''):'<tr><td colspan="5">No budget: framing only.</td></tr>';
+ const fx=d.frontier.map(p=>p.budget/d.members),fy=d.frontier.map(p=>p.felt_gain);
+ lineChart($('optf'),fx,fy,{y0:0,xl:'budget per member, $ a year',yl:'felt $ gained',xf:v=>'$'+v,yf:v=>n0(v),dot:{x:b,y:d.felt_gain},aria:'Efficient frontier of felt value against budget'});
+}
+let calCache=null;
+async function runCal(){
+ const d=await api('calibrate',{respondents:+$('caln').value,true_lam:+$('call').value,heterogeneity:+$('calh').value});calCache=d;
+ const f=d.fit,hit=f.lam_ci[0]<=d.truth.lam&&d.truth.lam<=f.lam_ci[1];
+ $('calk').innerHTML=kpi('Estimated λ',f.lam.toFixed(2),'95% CI '+f.lam_ci[0].toFixed(2)+' to '+f.lam_ci[1].toFixed(2))
+  +kpi('True λ',d.truth.lam.toFixed(2),hit?'inside the interval':'outside the interval: see note')
+  +kpi('Answers',n0(f.observations),pctf(f.accept_rate)+' accepted the offer');
+ lineChart($('calp'),f.profile.lam,f.profile.loglik,{band:f.lam_ci,xl:'λ',yl:'log-likelihood',xf:v=>v.toFixed(1),yf:v=>n0(v),
+  marks:[{x:f.lam,t:'estimate',right:d.truth.lam<=f.lam},{x:d.truth.lam,t:'true λ',dash:true,c:'var(--loss)',low:true,right:d.truth.lam>f.lam}],aria:'Log-likelihood profile for loss aversion'});
+ lineChart($('calw'),d.power.map(p=>p.n),d.power.map(p=>p.ci_width),{y0:0,xl:'respondents',yl:'CI width for λ',xt:d.power.map(p=>p.n),yf:v=>v.toFixed(2),pts:(x,y)=>x+' respondents: ±'+(y/2).toFixed(2),aria:'Confidence interval width against survey size'});
+ const p2=d.power.find(p=>p.ci_width<=0.2);
+ $('calwn').textContent='Intervals use cluster-robust standard errors, since each person answers eight questions. '+(p2?'About '+p2.n+' respondents pin λ to within ±0.10. ':'')+(+$('calh').value>0.2?'With people differing a lot, a single pooled λ runs slightly low; a mixed (random-coefficient) logit would model that spread.':'');
+}
+const RUN={unc:runUnc,sen:runSen,pop:runPop,opt:runOpt,cal:runCal};
+async function labRun(){
+ if(offline){setStatus('The lab needs the Python API. Run “python dev.py” and open http://localhost:8000, or use the deployed site.',true);return}
+ const seq=++labSeq;setStatus('Running in Python…');
+ try{await RUN[tab]();if(seq===labSeq)setStatus('')}catch(e){if(seq===labSeq)setStatus('Could not reach the analytics API ('+e.message+'). The simulator above still works.',true)}
+}
+function labSoon(){clearTimeout(labTimer);labTimer=setTimeout(labRun,450)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;tab=b.dataset.p;
+ $('tabs').querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('.lab .pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));labRun()});
+$('senm').addEventListener('change',labRun);
+[['popk','popko',v=>v],['popn','popno',v=>n0(v)],['optb','optbo',v=>'$'+(+v).toFixed(2)],['caln','calno',v=>v],['call','callo',v=>(+v).toFixed(2)],['calh','calho',v=>(+v).toFixed(2)]].forEach(([i,o,f])=>{
+ const upd=()=>$(o).textContent=f($(i).value);upd();$(i).addEventListener('input',()=>{upd();labSoon()})});
+$('caluse').addEventListener('click',()=>{if(!calCache)return;opt.lam=Math.round(calCache.fit.lam*20)/20;sync();document.getElementById('lam').scrollIntoView({behavior:'smooth',block:'center'})});
+new ResizeObserver(()=>{clearTimeout(labTimer);labTimer=setTimeout(labRun,250)}).observe($('lab'));
 readHash();sync();
 }
 </script>
