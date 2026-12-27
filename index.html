@@ -48,6 +48,28 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 </div>
 </header>
 
+<nav class="vnav" aria-label="Sections"><div class="wrap" role="tablist" id="vnav">
+<button type="button" role="tab" id="vt-overview" data-v="overview" aria-controls="v-overview" aria-selected="true">Overview</button>
+<button type="button" role="tab" id="vt-sim" data-v="sim" aria-controls="v-sim" aria-selected="false">Simulator</button>
+<button type="button" role="tab" id="vt-lab" data-v="lab" aria-controls="v-lab" aria-selected="false">Analytics lab</button>
+<button type="button" role="tab" id="vt-method" data-v="method" aria-controls="v-method" aria-selected="false">Assumptions &amp; glossary</button>
+</div></nav>
+<style>
+.vnav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.vnav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);max-width:none;scrollbar-width:none}
+.vnav .wrap::-webkit-scrollbar{display:none}
+.vnav button{flex:none;font:inherit;font-size:15px;font-weight:700;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:14px 14px 11px;min-height:48px;cursor:pointer;white-space:nowrap}
+.vnav button:hover{color:var(--ink)}
+.vnav button[aria-selected=true]{color:var(--sbt);border-bottom-color:var(--sb)}
+.vnav button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.view[hidden]{display:none!important}
+.vnext{display:flex;justify-content:flex-end;padding-block:18px 28px}
+.vnext .chip{text-decoration:none;display:inline-flex;align-items:center}
+.vnext .chip.on{background:var(--sb);border-color:var(--sb);color:#fff}
+.view{scroll-margin-top:52px}
+#takeaway,#howto,#sim,#lab,#method,#fixes,.ct,#sur,#tabs,.srv{scroll-margin-top:64px}
+</style>
+<div class="view" data-view="overview" id="v-overview" role="tabpanel" aria-labelledby="vt-overview">
 <section class="band take" id="takeaway" aria-labelledby="tk-h">
 <style>
 .take{padding-block:clamp(26px,3.5vw,52px);border-bottom:1px solid var(--line)}
@@ -75,7 +97,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 <p class="sub" id="tk-sub"></p>
 <div class="tk3" id="tk3"></div>
 <div class="rec"><h3>Recommendation: don’t undo the cut. Target the fix and fit the message to the member.</h3><ol id="tkrec"></ol></div>
-<div class="jump"><a href="#sim">Try your own member ↓</a><a href="#lab">Analytics lab ↓</a><a href="#method">Assumptions ↓</a><span class="cap" id="tkcap"></span></div>
+<div class="jump"><a href="#sim">Try your own member →</a><a href="#lab">Analytics lab →</a><a href="#method">Assumptions →</a><span class="cap" id="tkcap"></span></div>
 </div>
 </section>
 
@@ -104,10 +126,10 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 <h2 id="ht-h">How to use this app</h2>
 <p class="sub">No setup needed. Everything updates as soon as you change something. Hover over or tap any <span class="term" tabindex="0" data-tip="Dotted words have a short plain-English explanation.">dotted word</span> for a definition.</p>
 <div class="steps">
-<div class="step"><h3>Pick a member</h3><p>Click a sample member such as “Casual app user”, or move the sliders to describe anyone, including yourself. <a href="#sim">Go ↓</a></p></div>
+<div class="step"><h3>Pick a member</h3><p>Click a sample member such as “Casual app user”, or move the sliders to describe anyone, including yourself. <a href="#sim">Open the simulator →</a></p></div>
 <div class="step"><h3>Compare the two big numbers</h3><p>Left: what the member gains or loses in dollars a year. Right: how that change <i>feels</i>, in <span class="term" tabindex="0" data-tip="Felt dollars: how big a gain or loss feels, on a dollar-like scale. Losses count about 2.25× as much as equal gains.">felt dollars</span>. Red means a loss.</p></div>
 <div class="step"><h3>Switch on a fix</h3><p>Tick Fix 1, 2 or 3 to see how much better it feels, what it costs Starbucks, and which one is the best value.</p></div>
-<div class="step"><h3>Go deeper (optional)</h3><p>The Analytics lab tests how sure the results are, looks at thousands of members, and can read real survey answers. <a href="#lab">Go ↓</a></p></div>
+<div class="step"><h3>Go deeper (optional)</h3><p>The Analytics lab tests how sure the results are, looks at thousands of members, and can read real survey answers. <a href="#lab">Open the lab →</a></p></div>
 </div>
 <div class="labmap" id="labmap">
 <button type="button" data-go="unc"><b>Uncertainty</b><span>How sure are these numbers?</span></button>
@@ -116,10 +138,13 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 <button type="button" data-go="opt"><b>Budget optimizer</b><span>Where should the money go?</span></button>
 <button type="button" data-go="cal"><b>Survey calibration</b><span>What do real members say?</span></button>
 </div>
-<div class="row"><button type="button" class="chip" id="tourbtn2">▶ Take the 1-minute guided tour</button><span class="cap">You can reopen this guide any time from the top of the page.</span></div>
+<div class="row"><button type="button" class="chip" id="tourbtn2">▶ Take the 1-minute guided tour</button><span class="cap">This guide lives in the Overview tab; the tour can be reopened from the top of the page.</span></div>
 </div>
 </section>
+<div class="vnext band"><a href="#sim" class="chip on">Next: try the simulator →</a></div>
+</div>
 
+<div class="view" data-view="sim" id="v-sim" role="tabpanel" aria-labelledby="vt-sim">
 <main class="band tool" id="sim">
 <style>
 .tool .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3.5vw,52px);align-items:start}
@@ -260,11 +285,14 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </style>
 <div class="wrap">
 <h2>Across our sample members</h2>
-<p class="lead">The same model run on every preset with no fixes switched on, so a manager can compare segments side by side and see where the model disagrees with the team project’s plan. Uses the cost and loss-aversion settings above and below.</p>
+<p class="lead">The same model run on every preset with no fixes switched on, so a manager can compare segments side by side and see where the model disagrees with the team project’s plan. Uses the cost setting on the left and the loss-aversion setting in the Analytics lab tab.</p>
 <div class="tw"><table class="sweep"><thead><tr><th>Member</th><th>Tier now</th><th>Objective</th><th>Felt</th><th>Biggest felt lift</th><th>Best per $1 of cost</th><th>Framing: team plan vs. model</th></tr></thead><tbody id="swb"></tbody></table></div>
 </div>
 </section>
+<div class="vnext band"><a href="#lab" class="chip">Next: the Analytics lab →</a></div>
+</div>
 
+<div class="view" data-view="lab" id="v-lab" role="tabpanel" aria-labelledby="vt-lab">
 <section class="band lab" id="lab">
 <style>
 .lab h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
@@ -304,7 +332,7 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </style>
 <div class="wrap viz">
 <h2>Analytics lab <span class="badge">Python API</span></h2>
-<p class="lead"><b>Optional, for deeper analysis.</b> Pick a tab below; each one answers one question. The simulator above is one member under fixed assumptions. The lab runs the same model in Python (NumPy, pandas, scikit-learn, SciPy) to add uncertainty, a synthetic population, segmentation, a budget optimizer and a survey calibration. All population and survey data here is <b>synthetic</b>, generated from stated assumptions, because no Starbucks customer-level data is public.</p>
+<p class="lead"><b>Optional, for deeper analysis.</b> Pick a tab below; each one answers one question. The Simulator tab shows one member under fixed assumptions. The lab runs the same model in Python (NumPy, pandas, scikit-learn, SciPy) to add uncertainty, a synthetic population, segmentation, a budget optimizer and a survey calibration. All population and survey data here is <b>synthetic</b>, generated from stated assumptions, because no Starbucks customer-level data is public.</p>
 <div class="tabs" role="tablist" id="tabs">
 <button class="chip" role="tab" data-p="unc" aria-selected="true">Uncertainty<small>How sure?</small></button>
 <button class="chip" role="tab" data-p="sen" aria-selected="false">Sensitivity<small>What matters most?</small></button>
@@ -316,7 +344,7 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 
 <div class="pane on" id="p-unc">
 <p class="q">Question: how sure can we be about this member’s result?</p>
-<p class="lead">Monte Carlo for the member above: 3,000 draws of loss aversion, curvature, the cost of a free drink and the value of a Free Mod Monday from triangular priors. Instead of one number, you get a range (<span class="term" tabindex="0" data-tip="P10–P90: 8 out of 10 simulated outcomes fall inside this range. P50 is the middle (median).">P10 to P90</span>) and the chance that each fix is the best buy. It uses the member you set up above.</p>
+<p class="lead">Monte Carlo for the member you set up in the Simulator tab: 3,000 draws of loss aversion, curvature, the cost of a free drink and the value of a Free Mod Monday from triangular priors. Instead of one number, you get a range (<span class="term" tabindex="0" data-tip="P10–P90: 8 out of 10 simulated outcomes fall inside this range. P50 is the middle (median).">P10 to P90</span>) and the chance that each fix is the best buy. </p>
 <div class="kpis" id="unck"></div>
 <div class="g2l"><div><h3>Felt change across draws</h3><div class="chart" id="unch"></div><p class="labnote" id="unchn"></p></div>
 <div><h3>How often each fix is the best value</h3><table><thead><tr><th>Fix</th><th>Felt lift (P10–P90)</th><th>Cost (P10–P90)</th><th>P(best per $1)</th></tr></thead><tbody id="unct"></tbody></table><p class="labnote">P10–P90: 80% of draws fall in this range.</p></div></div>
@@ -422,7 +450,10 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </div>
 </div>
 </section>
+<div class="vnext band"><a href="#method" class="chip">Next: assumptions and glossary →</a></div>
+</div>
 
+<div class="view" data-view="method" id="v-method" role="tabpanel" aria-labelledby="vt-method">
 <section class="band meth" id="method">
 <style>
 .meth h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
@@ -466,6 +497,8 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <p class="foot">Prototype extending a course project for MK 856 Consumer Insights, Boston University, built independently by Vishesh Goyal. Not affiliated with or endorsed by Starbucks.</p>
 </div>
 </section>
+<div class="vnext"><a href="#takeaway" class="chip">← Back to the overview</a></div>
+</div>
 
 <script>
 {
@@ -832,9 +865,10 @@ async function runCal(){
 }
 const RUN={unc:runUnc,sen:runSen,pop:runPop,opt:runOpt,cal:runCal};
 async function labRun(){
+ if(typeof curView!=='undefined'&&curView!=='lab')return;
  if(offline){setStatus('The lab needs the Python API. Run “python dev.py” and open http://localhost:8000, or use the deployed site.',true);return}
  const seq=++labSeq;setStatus('Running in Python…');
- try{await RUN[tab]();if(seq===labSeq)setStatus('')}catch(e){if(seq===labSeq)setStatus('Could not reach the analytics API ('+e.message+'). The simulator above still works.',true)}
+ try{await RUN[tab]();if(seq===labSeq)setStatus('')}catch(e){if(seq===labSeq)setStatus('Could not reach the analytics API ('+e.message+'). The Simulator tab still works.',true)}
 }
 function labSoon(){clearTimeout(labTimer);labTimer=setTimeout(labRun,450)}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;tab=b.dataset.p;
@@ -881,11 +915,12 @@ const showTipAt=el=>{const r=el.getBoundingClientRect();tipEl.innerHTML=el.datas
 document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('.term[data-tip]');if(t)showTipAt(t)});
 document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('.term[data-tip]'))tipEl.style.display='none'});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.term[data-tip]');if(t){e.preventDefault();showTipAt(t)}else if(!e.target.closest('[data-tip]'))tipEl.style.display='none'});
-const goTab=k=>{const b=document.querySelector('#tabs [data-p="'+k+'"]');if(b)b.click()};
-$('labmap').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;goTab(b.dataset.go);$('lab').scrollIntoView({behavior:'smooth'})});
+const goTab=k=>{showView('lab',{noScroll:true});const b=document.querySelector('#tabs [data-p="'+k+'"]');if(b)b.click()};
+$('labmap').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;goTab(b.dataset.go);showView('lab')});
 
 const TOUR=[
- {sel:'#takeaway',t:'Start with the takeaway',d:'The main finding and recommendation, in one minute. The rest of the page is the evidence behind it.'},
+ {sel:'#vnav',t:'Four tabs',d:'The app is split into four tabs: Overview, Simulator, Analytics lab, and Assumptions & glossary. The tour will move between them for you.'},
+ {sel:'#takeaway',t:'Start with the takeaway',d:'The main finding and recommendation, in one minute. The other tabs hold the evidence behind it.'},
  {sel:'#presets',t:'1. Pick a member',d:'Click a sample member to load their habits. “Casual app user” is a good first try.'},
  {sel:'#v,#t,#d,#m,#r',all:true,closest:'.f,.sw',t:'…or describe anyone',d:'Drag these sliders to match any member, including yourself: how often they visit, what they spend, and whether they reload the app.'},
  {sel:'.hero',t:'2. Compare the two big numbers',d:'Left: the real dollar change a year. Right: how it feels in “felt dollars”. Losses feel about 2.25× bigger than equal gains, so a small cut can feel large.'},
@@ -893,9 +928,9 @@ const TOUR=[
  {sel:'#fixes',t:'3. Switch on a fix',d:'Tick a fix to see how much better the member feels. Try Fix 1 for the casual member: it can lift them into Gold.'},
  {sel:'.ct',t:'What each fix costs',d:'Compare value for money. “Felt $ per $1” shows how much goodwill each dollar of free drinks buys; the highlighted row is the best buy.'},
  {sel:'#sur',t:'Where the model disagrees',d:'When the model’s advice differs from the course team’s plan, this box explains why.'},
- {sel:'#tabs',t:'4. Go deeper in the Analytics lab',d:'Optional. Each tab answers one question: how sure we are, what matters most, who wins and loses, where to spend, and what real members say.',tab:null},
- {sel:'.srv',t:'Have real survey answers?',d:'Upload a CSV or paste a Google Sheets link here. The app estimates your members’ loss aversion and can use it everywhere above.',tab:'cal'},
- {sel:'#tourbtn',t:'That’s it',d:'Reopen this tour or the “How to use” guide from the top of the page any time.'}
+ {sel:'#tabs',t:'4. Go deeper in the Analytics lab',d:'Optional, in its own tab at the top. Each tab answers one question: how sure we are, what matters most, who wins and loses, where to spend, and what real members say.',tab:null},
+ {sel:'.srv',t:'Have real survey answers?',d:'Upload a CSV or paste a Google Sheets link here. The app estimates your members’ loss aversion and can apply it across the app.',tab:'cal'},
+ {sel:'#tourbtn',t:'That’s it',d:'Use the tabs at the top to move between the Overview, Simulator, Analytics lab and Assumptions. Reopen this tour from the header any time.'}
 ];
 let tourI=-1;
 const tv=document.createElement('div');tv.className='tour';tv.hidden=true;
@@ -912,7 +947,7 @@ function tPlace(){if(tourI<0)return;const st=TOUR[tourI],r=tRect(st),sp=tv.query
  Object.assign(sp.style,{left:(r.l-pad)+'px',top:top+'px',width:(r.r-r.l+2*pad)+'px',height:Math.max(20,h)+'px'});
  const ph=pop.offsetHeight,pw=pop.offsetWidth;let y=r.b+pad+12;if(y+ph>innerHeight-8)y=r.t-pad-12-ph;if(y<8)y=Math.min(innerHeight-ph-8,Math.max(8,innerHeight-ph-16));
  const x=Math.max(12,Math.min(r.l,innerWidth-pw-12));pop.style.left=x+'px';pop.style.top=y+'px'}
-function tShow(i){tourI=i;const st=TOUR[i];if(st.tab)goTab(st.tab);
+function tShow(i){tourI=i;const st=TOUR[i];{const v=viewOf(document.querySelector(st.sel));if(v&&v!==curView)showView(v,{noScroll:true})}if(st.tab)goTab(st.tab);
  const el=document.querySelector(st.sel);if(el){const r=st.all?(()=>{const q=tRect(st);return {height:q.b-q.t}})():el.getBoundingClientRect(),big=r.height>innerHeight*0.6;el.scrollIntoView({block:big?'start':'center',behavior:'instant'})}
  $('tps').textContent='Step '+(i+1)+' of '+TOUR.length;$('tpt').textContent=st.t;$('tpd').textContent=st.d;
  $('tpb').disabled=i===0;$('tpn').textContent=i===TOUR.length-1?'Finish':'Next';tv.hidden=false;
@@ -929,7 +964,32 @@ let seen=false;try{seen=localStorage.getItem('vs_toured')==='1'}catch(e){}
 if(!seen&&!new URLSearchParams(location.search).has('notour')){const w=document.createElement('div');w.className='welcome';w.setAttribute('role','dialog');w.setAttribute('aria-labelledby','wh');
  w.innerHTML='<h3 id="wh">New here?</h3><p>Take a 1-minute tour of how to use the simulator, or scroll down to “How to use this app”.</p><div class="tbtns"><button type="button" class="lnk" id="wno">No thanks</button><button type="button" class="chip on" id="wgo">▶ Start the tour</button></div>';
  document.body.appendChild(w);$('wgo').addEventListener('click',tStart);$('wno').addEventListener('click',tEnd)}
+
+/* ---------- Top-level tabs (views) ---------- */
+const VIEWS=['overview','sim','lab','method'];
+let curView='overview';
+const navTop=()=>document.querySelector('header').getBoundingClientRect().bottom+scrollY;
+const viewOf=el=>{const v=el&&el.closest('.view');return v?v.dataset.view:null};
+const viewHidden=v=>$('v-'+v).hidden;
+function showView(v,o={}){
+ if(!VIEWS.includes(v))return;curView=v;
+ VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v;$('vt-'+k).setAttribute('aria-selected',k===v);$('vt-'+k).tabIndex=k===v?0:-1});
+ try{sessionStorage.setItem('vs_view',v)}catch(e){}
+ if(!o.noScroll){const top=navTop();if(scrollY>top)scrollTo({top,behavior:'instant'})}
+ if(v==='sim')requestAnimationFrame(draw);
+ if(v==='lab')labSoon();
+}
+$('vnav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)showView(b.dataset.v)});
+$('vnav').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=VIEWS.indexOf(curView),n=VIEWS[(i+(e.key==='ArrowRight'?1:VIEWS.length-1))%VIEWS.length];showView(n);$('vt-'+n).focus()});
+/* In-page links (#sim, #lab, #howto…) switch to the right tab first */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+ const id=a.getAttribute('href').slice(1),t=id&&document.getElementById(id),v=viewOf(t);if(!v)return;
+ e.preventDefault();showView(v,{noScroll:true});
+ const first=$('v-'+v).firstElementChild===t;
+ requestAnimationFrame(()=>{if(first){scrollTo({top:navTop(),behavior:'instant'})}else t.scrollIntoView({block:'start',behavior:'instant'})})});
 readHash();sync();
+{let v0='overview';try{v0=sessionStorage.getItem('vs_view')||'overview'}catch(e){}
+ if(new URLSearchParams(location.hash.slice(1)).has('v'))v0='sim';showView(v0,{noScroll:true})}
 }
 </script>
 </body>
