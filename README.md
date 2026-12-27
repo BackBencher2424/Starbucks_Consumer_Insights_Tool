@@ -66,6 +66,7 @@ If the API isn't reachable, the simulator still works and the lab shows a short 
 - v2: cost side and model-vs-team callout (Prof. Mazar's feedback, Dec 8, 2026).
 - v3: Python analytics API and lab.
 - v3.1: reads real survey responses (CSV or Google Sheets) to calibrate λ.
+- v3.5: Build a fix tab: design custom fixes (bonus Stars, earn rates, reloader bonus, Gold/Reserve thresholds, Stars per free drink, reward cap, framing, eligibility), compare with the three proposed fixes, save/edit/copy/delete (stored in the browser), and switch them on in the Simulator, where they also appear in the cost table.
 - v3.4: top tabs (Overview, Simulator, Analytics lab, Assumptions & glossary) instead of one long scroll; tour, links and shared links switch tabs automatically. The earlier scrolling layout is kept separately.
 - v3.3: new-user guidance: first-visit welcome card and 11-step guided tour (reopen from the header), a "How to use this app" section, plain-language help under each result and lab tab, tap/hover definitions for jargon, and a glossary. Add ?notour to the URL to skip the welcome card (e.g. for demos).
 - v3.2: opening takeaway (main finding + recommendation, numbers computed live from the model) above the simulator.

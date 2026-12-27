@@ -51,6 +51,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 <nav class="vnav" aria-label="Sections"><div class="wrap" role="tablist" id="vnav">
 <button type="button" role="tab" id="vt-overview" data-v="overview" aria-controls="v-overview" aria-selected="true">Overview</button>
 <button type="button" role="tab" id="vt-sim" data-v="sim" aria-controls="v-sim" aria-selected="false">Simulator</button>
+<button type="button" role="tab" id="vt-build" data-v="build" aria-controls="v-build" aria-selected="false">Build a fix</button>
 <button type="button" role="tab" id="vt-lab" data-v="lab" aria-controls="v-lab" aria-selected="false">Analytics lab</button>
 <button type="button" role="tab" id="vt-method" data-v="method" aria-controls="v-method" aria-selected="false">Assumptions &amp; glossary</button>
 </div></nav>
@@ -63,7 +64,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 .vnav button[aria-selected=true]{color:var(--sbt);border-bottom-color:var(--sb)}
 .vnav button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .view[hidden]{display:none!important}
-.vnext{display:flex;justify-content:flex-end;padding-block:18px 28px}
+.vnext{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-block:18px 28px}
 .vnext .chip{text-decoration:none;display:inline-flex;align-items:center}
 .vnext .chip.on{background:var(--sb);border-color:var(--sb);color:#fff}
 .view{scroll-margin-top:52px}
@@ -128,7 +129,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 <div class="steps">
 <div class="step"><h3>Pick a member</h3><p>Click a sample member such as “Casual app user”, or move the sliders to describe anyone, including yourself. <a href="#sim">Open the simulator →</a></p></div>
 <div class="step"><h3>Compare the two big numbers</h3><p>Left: what the member gains or loses in dollars a year. Right: how that change <i>feels</i>, in <span class="term" tabindex="0" data-tip="Felt dollars: how big a gain or loss feels, on a dollar-like scale. Losses count about 2.25× as much as equal gains.">felt dollars</span>. Red means a loss.</p></div>
-<div class="step"><h3>Switch on a fix</h3><p>Tick Fix 1, 2 or 3 to see how much better it feels, what it costs Starbucks, and which one is the best value.</p></div>
+<div class="step"><h3>Switch on a fix</h3><p>Tick Fix 1, 2 or 3 to see how much better it feels, what it costs Starbucks, and which one is the best value. Or design and save your own in the <a href="#build">Build a fix</a> tab.</p></div>
 <div class="step"><h3>Go deeper (optional)</h3><p>The Analytics lab tests how sure the results are, looks at thousands of members, and can read real survey answers. <a href="#lab">Open the lab →</a></p></div>
 </div>
 <div class="labmap" id="labmap">
@@ -164,6 +165,8 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 .sw b{display:block;font-size:15px}.sw span span{display:block;font-size:13px;color:var(--soft);line-height:1.4}
 .sample{font-size:13px;color:var(--soft);margin:0}
 .fixes{display:flex;flex-direction:column;gap:18px}
+.fixes:empty{display:none}
+.buildlink{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;border-style:dashed;color:var(--sbt)}
 .help{font-size:13.5px;color:var(--soft);margin:0;line-height:1.45}
 .help b{color:var(--ink)}
 .lnk{font:inherit;font-weight:700;color:var(--sbt);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;min-height:32px}
@@ -181,7 +184,9 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 <p class="grp">2 · Switch on a fix to test it</p>
 <div id="fixes" class="fixes"><label class="sw"><input type="checkbox" id="f1"><span><b>Fix 1 · Road to Gold head start</b><span>+75 Stars toward Gold (endowed progress)</span></span></label>
 <label class="sw"><input type="checkbox" id="f2"><span><b>Fix 2 · Frame each win well</b><span>Thaler’s rules: segregate gains, cancel small losses</span></span></label>
-<label class="sw"><input type="checkbox" id="f3"><span><b>Fix 3 · Smart Reload default</b><span>+0.25 Star per $1 on auto-reloaded spend</span></span></label></div>
+<label class="sw"><input type="checkbox" id="f3"><span><b>Fix 3 · Smart Reload default</b><span>+0.25 Star per $1 on auto-reloaded spend</span></span></label>
+<div id="myfixes" class="fixes"></div>
+<a href="#build" class="chip buildlink" id="buildlink">＋ Build your own fix</a></div>
 <p class="grp">3 · Manager’s view (optional)</p>
 <div class="f"><label for="c">Cost to Starbucks per $1 of free drinks <span class="num" id="co"></span></label><input id="c" type="range" min="0.2" max="1" step="0.05"><small>100% prices every extra Star at the drink it buys (the upper bound). A free drink’s ingredient and labor cost is lower, so set your own estimate.</small></div>
 <p class="sample">Presets are sample members, not real customer data. <button type="button" class="lnk" id="share">Copy a link to this member</button> <span id="shared" role="status"></span></p>
@@ -289,7 +294,68 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <div class="tw"><table class="sweep"><thead><tr><th>Member</th><th>Tier now</th><th>Objective</th><th>Felt</th><th>Biggest felt lift</th><th>Best per $1 of cost</th><th>Framing: team plan vs. model</th></tr></thead><tbody id="swb"></tbody></table></div>
 </div>
 </section>
-<div class="vnext band"><a href="#lab" class="chip">Next: the Analytics lab →</a></div>
+<div class="vnext band"><a href="#build" class="chip">Next: build your own fix →</a> <a href="#lab" class="chip">Analytics lab →</a></div>
+</div>
+
+<div class="view" data-view="build" id="v-build" role="tabpanel" aria-labelledby="vt-build" hidden>
+<section class="band bld" id="build">
+<style>
+.bld h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:8px}
+.bld .lead{max-width:76ch;margin:0 0 20px;color:var(--soft)}
+.bgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+@media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+.bform{display:flex;flex-direction:column;gap:16px;background:var(--card);border-radius:20px;padding:20px 22px}
+.bform input[type=text],.bform select{font:inherit;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.bform input[type=text]:focus-visible,.bform select:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.bform .lbl2{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+.bbtns{display:flex;flex-wrap:wrap;gap:8px}
+.bbtns .chip.on{background:var(--sb);border-color:var(--sb);color:#fff}
+.bsum{font-size:14px;color:var(--soft);margin:0}
+.saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}
+.sfx{border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}
+.sfx.edit{border-color:var(--gold)}
+.sfx h4{margin:0 0 4px;font-size:16px;font-family:Fraunces,Georgia,serif}
+.sfx p{margin:0 0 10px;font-size:13.5px;color:var(--soft)}
+.sfx .row2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sfx .chip{min-height:36px;padding:4px 12px;font-size:13px}
+.sfx label{font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center;margin-right:auto}
+.tagc{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--gold);color:#14231C;margin-left:6px;vertical-align:1px}
+.ct tr.dr td{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.sw span .tagc{display:inline-block;font-size:11px;line-height:1.5;color:#14231C}
+</style>
+<div class="wrap">
+<h2>Build your own fix</h2>
+<p class="lead">Design any change to the Rewards rules, then compare it with the three proposed fixes: how much better it feels and what it costs. Results update as you move the sliders. Save as many fixes as you like; saved fixes appear in the Simulator as extra switches and in its cost table. They are stored in this browser only.</p>
+<div class="bgrid">
+<form class="bform" id="bform" autocomplete="off">
+<div><label class="lbl2" for="bname">Name your fix</label><input type="text" id="bname" maxlength="40" placeholder="e.g. Green welcome bonus"></div>
+<div><label class="lbl2" for="bwho">Who gets it</label><select id="bwho"><option value="all">Every member</option><option value="green">Green members only (before any fix)</option><option value="reload">Members who reload the app</option><option value="card">Members who pay by card</option></select></div>
+<div class="f"><label for="bbonus">Bonus Stars a year <span class="num" id="bbonuso"></span></label><input id="bbonus" type="range" min="0" max="500" step="25"><small>A one-off gift or head start, like Fix 1’s 75 Stars.</small></div>
+<div class="f"><label for="brate">Extra Stars per $1 on all spending <span class="num" id="brateo"></span></label><input id="brate" type="range" min="0" max="1" step="0.05"></div>
+<div class="f"><label for="brrate">Extra Stars per $1 for reloaders <span class="num" id="brrateo"></span></label><input id="brrate" type="range" min="0" max="1" step="0.05"><small>Fix 3 is +0.25 here.</small></div>
+<div class="f"><label for="bgold">Stars a year to reach Gold <span class="num" id="bgoldo"></span></label><input id="bgold" type="range" min="200" max="1000" step="25"><small>Today: 500. Lower makes Gold easier to reach.</small></div>
+<div class="f"><label for="breserve">Stars a year to reach Reserve <span class="num" id="breserveo"></span></label><input id="breserve" type="range" min="1000" max="5000" step="100"><small>Today: 2,500.</small></div>
+<div class="f"><label for="bspd">Stars needed for a free drink <span class="num" id="bspdo"></span></label><input id="bspd" type="range" min="100" max="300" step="10"><small>Today: 200.</small></div>
+<div class="f"><label for="bcap">Cap on a free drink’s value <span class="num" id="bcapo"></span></label><input id="bcap" type="range" min="5" max="15" step="0.5"><small>Today: $10.</small></div>
+<label class="sw"><input type="checkbox" id="bframe"><span><b>Also frame the news well</b><span>Announce it the way that feels best for each member, like Fix 2. Free.</span></span></label>
+<div class="bbtns"><button type="button" class="chip on" id="bsave">Save fix</button><button type="button" class="chip" id="bnew">＋ Start a new fix</button><button type="button" class="chip" id="breset">Reset sliders</button></div>
+<p class="bsum" id="bmsg" role="status"></p>
+</form>
+<div>
+<h3 id="bh">How it compares for this member</h3>
+<p class="help" id="bmem"></p>
+<table class="ct"><thead><tr><th>Fix</th><th>Felt lift</th><th>Cost a year</th><th>Felt $ per $1</th></tr></thead><tbody id="btb"></tbody></table>
+<p class="help" id="bverdict" style="margin-top:8px"></p>
+<h3 style="margin-top:22px">Across the sample members</h3>
+<table><thead><tr><th>Member</th><th>Gets it?</th><th>Tier after</th><th>Felt lift</th><th>Cost a year</th><th>Felt $ per $1</th></tr></thead><tbody id="bsw"></tbody></table>
+<p class="help" style="margin-top:8px">Costs use the “cost per $1 of free drinks” setting in the Simulator tab. The Analytics lab still runs on the three proposed fixes.</p>
+</div>
+</div>
+<h3 style="margin-top:30px">Your saved fixes <span class="cap" id="bcount"></span></h3>
+<div class="saved" id="bsaved"></div>
+</div>
+</section>
+<div class="wrap"><div class="vnext"><a href="#sim" class="chip on">Back to the simulator →</a></div></div>
 </div>
 
 <div class="view" data-view="lab" id="v-lab" role="tabpanel" aria-labelledby="vt-lab">
@@ -520,34 +586,47 @@ const pct=(a,b)=>b?((a-b)/b*100):0;
 const sgn=x=>(x<-0.05?'−':x>0.05?'+':'')+Math.abs(x).toFixed(1);
 let st={...P[0]},preset=0,cur=null;
 
+/* Custom fixes: user-built rule changes. Defaults mean "no change". */
+const CDEF={name:'My fix',bonus:0,rate:0,rrate:0,gold:500,reserve:2500,cap:10,spd:200,frame:false,who:'all'};
+let CUSTOM=[];
+const baseTier=s=>{const sp=s.v*52*s.t,rl=s.r?0.5:0;return sp*(1+rl)>=500?(sp*(1.2+rl)>=2500?'Reserve':'Gold'):'Green'};
+const eligible=(c,s)=>c.who==='all'||(c.who==='green'&&baseTier(s)==='Green')||(c.who==='reload'&&s.r)||(c.who==='card'&&!s.r);
+function merge(s,list){
+ const m={bonus:0,rate:0,gold:500,reserve:2500,cap:10,spd:200,frame:false};
+ (list||[]).filter(c=>eligible(c,s)).forEach(c=>{m.bonus+=+c.bonus;m.rate+=+c.rate+(s.r?+c.rrate:0);
+  if(+c.gold!==500)m.gold=+c.gold;if(+c.reserve!==2500)m.reserve=+c.reserve;if(+c.cap!==10)m.cap=+c.cap;if(+c.spd!==200)m.spd=+c.spd;if(c.frame)m.frame=true});
+ return m;
+}
 function calc(s,f){
- const spend=s.v*52*s.t,rl=s.r?0.5:0,sr=f.f3?0.25:0,hs=f.f1?75:0;
+ const C=merge(s,f.custom);
+ const spend=s.v*52*s.t,rl=s.r?0.5:0,sr=(f.f3?0.25:0)+C.rate,hs=(f.f1?75:0)+C.bonus;
  let tier='Green';
- if(spend*(1+rl+sr)+hs>=500) tier=(spend*(1.2+rl+sr)+hs>=2500)?'Reserve':'Gold';
+ if(spend*(1+rl+sr)+hs>=C.gold) tier=(spend*(1.2+rl+sr)+hs>=C.reserve)?'Reserve':'Gold';
  const rate={Green:1,Gold:1.2,Reserve:1.7}[tier]+rl+sr,rateOld=1+(s.r?1:0);
  const sOld=spend*rateOld,sNew=spend*rate+hs;
- const vOld=sOld/200*s.d,vNew=sNew/200*Math.min(s.d,10);
+ const vOld=sOld/200*s.d,vNew=sNew/C.spd*Math.min(s.d,C.cap);
  const L=vNew-vOld,G=s.m*0.8,D=L+G;
  const integ=V(D),seg=V(L)+s.m*V(0.8),only=V(L);
- const felt=f.f2?Math.max(integ,seg):integ;
+ const felt=(f.f2||C.frame)?Math.max(integ,seg):integ;
  return {spend,tier,rate,rateOld,sOld,sNew,vOld,vNew,L,G,D,integ,seg,only,felt,
-  vpOld:Math.ceil(200/(s.t*rateOld)),vpNew:Math.ceil(200/(s.t*rate))};
+  vpOld:Math.ceil(200/(s.t*rateOld)),vpNew:Math.ceil(C.spd/(s.t*rate))};
 }
-const fixes=()=>({f1:$('f1').checked,f2:$('f2').checked,f3:$('f3').checked});
+const fixes=()=>({f1:$('f1').checked,f2:$('f2').checked,f3:$('f3').checked,custom:CUSTOM.filter(c=>c.on)});
 const NONE={f1:false,f2:false,f3:false};
 
-/* Cost side: felt lift, $ cost to Starbucks and felt $ per $1 for each fix and all three */
-function econ(s){
+/* Cost side: felt lift, $ cost to Starbucks and felt $ per $1 for each fix (built-in and saved custom) */
+function econ(s,extra){
  const b=calc(s,NONE);
  const row=(k,o)=>{const r=calc(s,o),lift=r.felt-b.felt,cost=Math.max(0,(r.vNew-b.vNew)*opt.c),stars=r.sNew-b.sNew;
   const ratio=cost>0.005?lift/cost:(lift>0.05?Infinity:0);
   return {k,lift,cost,stars,ratio,tier:r.tier}};
- const rows=['f1','f2','f3'].map(k=>row(k,{...NONE,[k]:true}));
+ const rows=['f1','f2','f3'].map(k=>row(k,{...NONE,[k]:true})).concat(CUSTOM.map(c=>row('c'+c.id,{...NONE,custom:[c]})));
  const all=row('all',{f1:true,f2:true,f3:true});
+ const draft=extra?row('draft',{...NONE,custom:[extra]}):null;
  const byLift=[...rows].sort((x,y)=>y.lift-x.lift);
  const useful=rows.filter(x=>x.lift>0.05);
  const byRatio=[...useful].sort((x,y)=>y.ratio-x.ratio||y.lift-x.lift);
- return {b,rows,all,byLift,byRatio};
+ return {b,rows,all,byLift,byRatio,draft};
 }
 const ratioTxt=x=>x.ratio===Infinity?'Free':x.lift<=0.05?'No effect':x.ratio.toFixed(2);
 
@@ -587,7 +666,7 @@ function render(){
  const best=r.seg>r.integ?2:1;
  $('fr').innerHTML=fr.map((x,i)=>{const w=Math.abs(x[1])/mx*50,neg=x[1]<0;return '<div class="fr'+(i===best?' on':'')+'"><div>'+x[0]+'<div class="cap">'+x[2]+'</div></div><div class="bar"><i style="'+(neg?'right:50%':'left:50%')+';width:'+w.toFixed(1)+'%;background:'+(neg?'var(--loss)':'var(--sb)')+'"></i><b></b></div><div class="val num '+(neg?'neg':'pos')+'">'+sgn(x[1])+'</div></div>'}).join('');
  $('frp').textContent=best===2?'Thaler’s rule for this member: segregate. The gains are small next to the loss, so each one should land as its own “silver lining.”':'Thaler’s rule for this member: integrate. The gains nearly cancel the loss, so one netted message feels better than separate ones.';
- takeaway();surprise(r,fm);costTable(e);insights(r,b,f,e);sweep();lamNote();draw();if(typeof labSoon==="function")labSoon();
+ takeaway();surprise(r,fm);costTable(e);insights(r,b,f,e);sweep();lamNote();draw();if(typeof renderBuild==="function")renderBuild();if(typeof labSoon==="function")labSoon();
 }
 
 
@@ -631,7 +710,7 @@ function costTable(e){
  const best=e.byRatio[0]&&e.byRatio[0].k;
  const tr=(x,name)=>'<tr class="'+(x.k===best?'best':'')+(x.k==='all'?' tot':'')+'"><td>'+name+(x.stars>0.5?'<small>'+n0(x.stars)+' extra Stars'+(x.tier!==e.b.tier?', reaches '+x.tier:'')+'</small>':x.k==='f2'?'<small>Messaging only</small>':'')+'</td>'
   +'<td class="num '+(x.lift>0.05?'pos':x.lift<-0.05?'neg':'')+'">'+sgn(x.lift)+'</td><td class="num">'+(x.cost>0.005?usd(x.cost):'$0')+'</td><td class="num">'+ratioTxt(x)+'</td></tr>';
- $('ctb').innerHTML=e.rows.map(x=>tr(x,FIX[x.k])).join('')+tr(e.all,'All three together');
+ $('ctb').innerHTML=e.rows.map(x=>tr(x,FIX[x.k])).join('')+tr(e.all,'Fixes 1–3 together')+'<tr><td colspan="4"><a href="#build" style="color:var(--sbt);font-weight:700">＋ Build your own fix and compare it here</a></td></tr>';
  const top=e.byLift[0],eff=e.byRatio[0];let p;
  if(!eff)p='No fix lifts this member’s felt value, so there is nothing to buy here.';
  else if(top.k===eff.k)p=FIX[top.k]+' gives both the biggest lift and the best return for this member.';
@@ -919,18 +998,19 @@ const goTab=k=>{showView('lab',{noScroll:true});const b=document.querySelector('
 $('labmap').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;goTab(b.dataset.go);showView('lab')});
 
 const TOUR=[
- {sel:'#vnav',t:'Four tabs',d:'The app is split into four tabs: Overview, Simulator, Analytics lab, and Assumptions & glossary. The tour will move between them for you.'},
+ {sel:'#vnav',t:'Five tabs',d:'The app is split into five tabs: Overview, Simulator, Build a fix, Analytics lab, and Assumptions & glossary. The tour will move between them for you.'},
  {sel:'#takeaway',t:'Start with the takeaway',d:'The main finding and recommendation, in one minute. The other tabs hold the evidence behind it.'},
  {sel:'#presets',t:'1. Pick a member',d:'Click a sample member to load their habits. “Casual app user” is a good first try.'},
  {sel:'#v,#t,#d,#m,#r',all:true,closest:'.f,.sw',t:'…or describe anyone',d:'Drag these sliders to match any member, including yourself: how often they visit, what they spend, and whether they reload the app.'},
  {sel:'.hero',t:'2. Compare the two big numbers',d:'Left: the real dollar change a year. Right: how it feels in “felt dollars”. Losses feel about 2.25× bigger than equal gains, so a small cut can feel large.'},
  {sel:'#s0',up:true,t:'Visits to a free drink',d:'Each cup is a visit. Compare the two rows to see how much longer this member now waits for a reward.'},
  {sel:'#fixes',t:'3. Switch on a fix',d:'Tick a fix to see how much better the member feels. Try Fix 1 for the casual member: it can lift them into Gold.'},
+ {sel:'#buildlink',t:'Or build your own',d:'Design any rule change (bonus Stars, earn rates, tier thresholds, reward cap) in the Build a fix tab, save it, and it appears here next to the three proposed fixes.'},
  {sel:'.ct',t:'What each fix costs',d:'Compare value for money. “Felt $ per $1” shows how much goodwill each dollar of free drinks buys; the highlighted row is the best buy.'},
  {sel:'#sur',t:'Where the model disagrees',d:'When the model’s advice differs from the course team’s plan, this box explains why.'},
  {sel:'#tabs',t:'4. Go deeper in the Analytics lab',d:'Optional, in its own tab at the top. Each tab answers one question: how sure we are, what matters most, who wins and loses, where to spend, and what real members say.',tab:null},
  {sel:'.srv',t:'Have real survey answers?',d:'Upload a CSV or paste a Google Sheets link here. The app estimates your members’ loss aversion and can apply it across the app.',tab:'cal'},
- {sel:'#tourbtn',t:'That’s it',d:'Use the tabs at the top to move between the Overview, Simulator, Analytics lab and Assumptions. Reopen this tour from the header any time.'}
+ {sel:'#tourbtn',t:'That’s it',d:'Use the tabs at the top to move between the Overview, Simulator, Build a fix, Analytics lab and Assumptions. Reopen this tour from the header any time.'}
 ];
 let tourI=-1;
 const tv=document.createElement('div');tv.className='tour';tv.hidden=true;
@@ -965,8 +1045,71 @@ if(!seen&&!new URLSearchParams(location.search).has('notour')){const w=document.
  w.innerHTML='<h3 id="wh">New here?</h3><p>Take a 1-minute tour of how to use the simulator, or scroll down to “How to use this app”.</p><div class="tbtns"><button type="button" class="lnk" id="wno">No thanks</button><button type="button" class="chip on" id="wgo">▶ Start the tour</button></div>';
  document.body.appendChild(w);$('wgo').addEventListener('click',tStart);$('wno').addEventListener('click',tEnd)}
 
+
+/* ---------- Build your own fix ---------- */
+const BF={bbonus:'bonus',brate:'rate',brrate:'rrate',bgold:'gold',breserve:'reserve',bspd:'spd',bcap:'cap'};
+let draft={...CDEF,name:''},editingId=null;
+const WHO={all:'every member',green:'Green members only',reload:'reloaders only',card:'card payers only'};
+function cSummary(c){const p=[];
+ if(+c.bonus)p.push('+'+c.bonus+' bonus Stars');if(+c.rate)p.push('+'+(+c.rate).toFixed(2)+' Stars per $1');if(+c.rrate)p.push('+'+(+c.rrate).toFixed(2)+' Stars per $1 for reloaders');
+ if(+c.gold!==500)p.push('Gold at '+n0(c.gold)+' Stars');if(+c.reserve!==2500)p.push('Reserve at '+n0(c.reserve)+' Stars');
+ if(+c.spd!==200)p.push('free drink at '+c.spd+' Stars');if(+c.cap!==10)p.push('drink cap '+usd(+c.cap));if(c.frame)p.push('framed well');
+ return (p.length?p.join(', '):'No changes yet')+' · '+WHO[c.who]}
+function loadFixes(){try{CUSTOM=JSON.parse(localStorage.getItem('vs_fixes')||'[]').filter(c=>c&&c.id).map(c=>({...CDEF,...c}))}catch(e){CUSTOM=[]}nameFixes()}
+function storeFixes(){try{localStorage.setItem('vs_fixes',JSON.stringify(CUSTOM))}catch(e){}nameFixes()}
+function nameFixes(){Object.keys(FIX).filter(k=>k[0]==='c').forEach(k=>{delete FIX[k];delete SHORT[k]});
+ CUSTOM.forEach(c=>{FIX['c'+c.id]=esc(c.name)+'<span class="tagc">Your fix</span>';SHORT['c'+c.id]=esc(c.name)})}
+function readForm(){const d={...draft,name:$('bname').value.trim(),who:$('bwho').value,frame:$('bframe').checked};Object.entries(BF).forEach(([i,k])=>d[k]=+$(i).value);return d}
+function writeForm(c){$('bname').value=c.name||'';$('bwho').value=c.who;$('bframe').checked=!!c.frame;Object.entries(BF).forEach(([i,k])=>$(i).value=c[k]);draft={...c};bOut()}
+function bOut(){$('bbonuso').textContent='+'+$('bbonus').value;$('brateo').textContent='+'+(+$('brate').value).toFixed(2);$('brrateo').textContent='+'+(+$('brrate').value).toFixed(2);
+ $('bgoldo').textContent=n0(+$('bgold').value);$('breserveo').textContent=n0(+$('breserve').value);$('bspdo').textContent=$('bspd').value;$('bcapo').textContent=usd(+$('bcap').value)}
+function renderBuild(){
+ if(!$('btb'))return;
+ const e=econ(st,draft),dr=e.draft,b=e.b;
+ const shown=e.rows.filter(x=>!(editingId&&x.k==='c'+editingId)),all=[...shown,dr].filter(x=>x.lift>0.05),best=all.sort((x,y)=>y.ratio-x.ratio||y.lift-x.lift)[0];
+ const nm=(draft.name||'This draft')+(editingId?' (editing)':'');
+ const tr=(x,name,cls)=>'<tr class="'+(cls||'')+(best&&x===best?' best':'')+'"><td>'+name+(x.stars>0.5?'<small>'+n0(x.stars)+' extra Stars'+(x.tier!==b.tier?', reaches '+x.tier:'')+'</small>':'')+'</td><td class="num '+(x.lift>0.05?'pos':x.lift<-0.05?'neg':'')+'">'+sgn(x.lift)+'</td><td class="num">'+(x.cost>0.005?usd(x.cost):'$0')+'</td><td class="num">'+ratioTxt(x)+'</td></tr>';
+ $('btb').innerHTML=tr(dr,'<b>'+esc(nm)+'</b>','dr')+shown.map(x=>tr(x,FIX[x.k])).join('');
+ const bi=e.rows.slice(0,3).filter(x=>x.lift>0.05).sort((x,y)=>y.ratio-x.ratio)[0];
+ let v;
+ if(!eligible(draft,st))v='This member isn’t eligible ('+WHO[draft.who]+'), so the fix does nothing for them. Try another member in the Simulator tab, or change “Who gets it”.';
+ else if(dr.lift<-0.05)v='This change makes the member feel worse: it takes value away.';
+ else if(dr.lift<=0.05)v='No effect on this member yet. Move a slider to design your fix.';
+ else if(!bi)v='Your fix helps ('+sgn(dr.lift)+') where none of the proposed fixes do.';
+ else if(dr.ratio>=bi.ratio)v='Better value than the best proposed fix ('+FIX[bi.k]+'): '+ratioTxt(dr)+' vs. '+ratioTxt(bi)+' felt $ per $1.';
+ else v='Less value for money than '+FIX[bi.k]+' ('+ratioTxt(dr)+' vs. '+ratioTxt(bi)+' felt $ per $1)'+(dr.lift>bi.lift?', but a bigger lift ('+sgn(dr.lift)+' vs. '+sgn(bi.lift)+').':'.');
+ $('bverdict').innerHTML=v;
+ $('bmem').innerHTML='Member: <b>'+(preset>=0?P[preset].n:'your custom member')+'</b> ('+b.tier+', '+usd(b.spend).replace('.00','')+' spent a year). <a href="#sim" style="color:var(--sbt)">Change member</a>';
+ $('bsw').innerHTML=P.map(p=>{const bb=calc(p,NONE),ok=eligible(draft,p),r=calc(p,{...NONE,custom:[draft]}),lift=r.felt-bb.felt,cost=Math.max(0,(r.vNew-bb.vNew)*opt.c),x={lift,cost,ratio:cost>0.005?lift/cost:(lift>0.05?Infinity:0)};
+  return '<tr><td>'+p.n+'</td><td>'+(ok?'Yes':'No')+'</td><td>'+r.tier+'</td><td class="num '+(lift>0.05?'pos':lift<-0.05?'neg':'')+'">'+sgn(lift)+'</td><td class="num">'+(cost>0.005?usd(cost):'$0')+'</td><td class="num">'+ratioTxt(x)+'</td></tr>'}).join('');
+}
+function renderSaved(){
+ $('bcount').textContent=CUSTOM.length?'('+CUSTOM.length+')':'';
+ $('bsaved').innerHTML=CUSTOM.length?CUSTOM.map(c=>'<div class="sfx'+(c.id===editingId?' edit':'')+'" data-id="'+c.id+'"><h4>'+esc(c.name)+'</h4><p>'+esc(cSummary(c))+'</p><div class="row2"><label><input type="checkbox" data-act="on"'+(c.on?' checked':'')+'> Use in Simulator</label><button type="button" class="chip" data-act="edit">Edit</button><button type="button" class="chip" data-act="dup">Copy</button><button type="button" class="chip" data-act="del">Delete</button></div></div>').join(''):'<p class="help">No saved fixes yet. Design one above and press “Save fix”.</p>';
+ $('myfixes').innerHTML=CUSTOM.map(c=>'<label class="sw"><input type="checkbox" data-fid="'+c.id+'"'+(c.on?' checked':'')+'><span><b>'+esc(c.name)+' <span class="tagc">Your fix</span></b><span>'+esc(cSummary(c))+'</span></span></label>').join('');
+}
+let bMsgT=null;const bMsg=h=>{$('bmsg').innerHTML=h;clearTimeout(bMsgT);bMsgT=setTimeout(()=>$('bmsg').innerHTML='',6000)};
+$('bform').addEventListener('input',()=>{draft=readForm();bOut();renderBuild()});
+$('bform').addEventListener('submit',e=>e.preventDefault());
+$('bsave').addEventListener('click',()=>{const d=readForm();if(!d.name)d.name='My fix '+(CUSTOM.length+1);
+ if(editingId){const i=CUSTOM.findIndex(c=>c.id===editingId);if(i>=0)CUSTOM[i]={...CUSTOM[i],...d,id:editingId}}
+ else{if(CUSTOM.length>=12){bMsg('You can save up to 12 fixes. Delete one first.');return}editingId=Date.now().toString(36);CUSTOM.push({...d,id:editingId,on:false})}
+ draft={...d};$('bname').value=d.name;storeFixes();renderSaved();render();
+ bMsg('Saved “'+esc(d.name)+'”. It now appears in the Simulator’s cost table; tick it there or below to apply it. Press “Start a new fix” to add another.')});
+$('bnew').addEventListener('click',()=>{editingId=null;writeForm({...CDEF,name:''});renderSaved();renderBuild();$('bname').focus();bMsg('New fix: move the sliders, then save.')});
+$('breset').addEventListener('click',()=>{writeForm({...CDEF,name:$('bname').value});renderBuild()});
+let undo=null;
+$('bsaved').addEventListener('click',e=>{const card=e.target.closest('.sfx');if(!card)return;const id=card.dataset.id,i=CUSTOM.findIndex(c=>c.id===id),act=e.target.dataset.act;if(i<0||!act||act==='on')return;
+ if(act==='edit'){editingId=id;writeForm(CUSTOM[i]);renderSaved();renderBuild();$('bform').scrollIntoView({block:'start',behavior:'smooth'});bMsg('Editing “'+esc(CUSTOM[i].name)+'”. Save to update it.')}
+ if(act==='dup'){if(CUSTOM.length>=12)return bMsg('You can save up to 12 fixes.');const c={...CUSTOM[i],id:Date.now().toString(36),name:CUSTOM[i].name+' (copy)',on:false};CUSTOM.push(c);storeFixes();renderSaved();render()}
+ if(act==='del'){undo={c:CUSTOM[i],i};CUSTOM.splice(i,1);if(editingId===id)editingId=null;storeFixes();renderSaved();render();bMsg('Deleted “'+esc(undo.c.name)+'”. <button type="button" class="lnk" id="bundo">Undo</button>')}});
+$('bsaved').addEventListener('change',e=>{const card=e.target.closest('.sfx');if(!card||e.target.dataset.act!=='on')return;const c=CUSTOM.find(x=>x.id===card.dataset.id);if(c){c.on=e.target.checked;storeFixes();renderSaved();render()}});
+$('bmsg').addEventListener('click',e=>{if(e.target.id==='bundo'&&undo){CUSTOM.splice(undo.i,0,undo.c);undo=null;storeFixes();renderSaved();render();bMsg('Restored.')}});
+$('myfixes').addEventListener('change',e=>{const id=e.target.dataset.fid,c=CUSTOM.find(x=>x.id===id);if(c){c.on=e.target.checked;storeFixes();renderSaved();render()}});
+loadFixes();writeForm({...CDEF,name:''});renderSaved();
+
 /* ---------- Top-level tabs (views) ---------- */
-const VIEWS=['overview','sim','lab','method'];
+const VIEWS=['overview','sim','build','lab','method'];
 let curView='overview';
 const navTop=()=>document.querySelector('header').getBoundingClientRect().bottom+scrollY;
 const viewOf=el=>{const v=el&&el.closest('.view');return v?v.dataset.view:null};
