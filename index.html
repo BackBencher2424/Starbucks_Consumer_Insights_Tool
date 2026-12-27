@@ -209,6 +209,20 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left;padding-left:0}
 thead th{font-size:13px;color:var(--soft);font-weight:700}
+
+.stabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:0;margin-top:4px}
+.stabs button{font:inherit;font-size:14px;font-weight:700;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 10px 8px;min-height:44px;cursor:pointer;white-space:nowrap}
+.stabs button:hover{color:var(--ink)}
+.stabs button[aria-selected=true]{color:var(--sbt);border-bottom-color:var(--sb)}
+.stabs button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.spane{display:none;flex-direction:column;gap:16px}.spane.on{display:flex}
+.spane .sub h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 12px}
+.spane .ins.sub,.spane .sw2.sub{background:none;border:0;padding:0}
+.tool .spane .wrap{display:block;max-width:none;padding:0}
+.tool .ctl>*{flex-shrink:0}
+.spane .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+@media(min-width:861px){.tool .ctl{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow-y:auto;padding:4px 10px 12px 2px;scrollbar-width:thin}}
+@media(max-width:600px){.stabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}.stabs button{flex:none}}
 .blk{display:flex;flex-direction:column;gap:8px}
 .blk h3{font-size:21px}
 .stamps{display:flex;flex-wrap:wrap;gap:3px;align-items:center;padding:10px 12px;border:2px dashed var(--line);border-radius:14px;min-height:54px}
@@ -242,24 +256,33 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <div class="big"><div class="k">How it feels, in <span class="term" tabindex="0" data-tip="Felt dollars: how big a gain or loss feels, on a dollar-like scale. Losses count about 2.25× as much as equal gains.">felt dollars</span></div><div class="n num" id="felt"></div><p id="feltp"></p></div>
 </div>
 <div class="tierrow"><span class="tier" id="tier"></span><span class="cap" id="tierp"></span></div>
-<table><thead><tr><th>Per year</th><th>Before</th><th>Now</th><th>Change</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="stabs" role="tablist" id="stabs" aria-label="Result details">
+<button type="button" role="tab" data-s="rewards" aria-selected="true">Stars &amp; free drinks</button>
+<button type="button" role="tab" data-s="curve" aria-selected="false">Value curve</button>
+<button type="button" role="tab" data-s="framing" aria-selected="false">Framing</button>
+<button type="button" role="tab" data-s="cost" aria-selected="false">Fix costs</button>
+<button type="button" role="tab" data-s="insights" aria-selected="false">Insights</button>
+<button type="button" role="tab" data-s="members" aria-selected="false">All sample members</button>
+</div>
+<p class="help" id="stabhelp" style="margin-top:-8px">Pick a tab to see the details behind the two numbers.</p>
+<div class="spane on" id="s-rewards" role="tabpanel"><table><thead><tr><th>Per year</th><th>Before</th><th>Now</th><th>Change</th></tr></thead><tbody id="tb"></tbody></table>
 <div class="blk"><h3>Visits to a free drink</h3><p class="help">Each cup is one visit. The star is the free drink at the end. More cups now means the member waits longer for a reward.</p>
 <p class="cap">Before the overhaul</p><div class="stamps" id="s0"></div>
 <p class="cap">Now</p><div class="stamps" id="s1"></div></div>
-<div class="blk"><h3>Where this member sits on the value function</h3><p class="help">The gold curve shows how people feel gains (right) and losses (left). It drops faster on the left: losing $5 hurts more than winning $5 pleases. The dots mark this member.</p>
+</div>
+<div class="spane" id="s-curve" role="tabpanel"><div class="blk"><h3>Where this member sits on the value function</h3><p class="help">The gold curve shows how people feel gains (right) and losses (left). It drops faster on the left: losing $5 hurts more than winning $5 pleases. The dots mark this member.</p>
 <div class="fig" id="vf"><svg id="vfs" role="img" aria-label="Prospect theory value function with this member's loss and net change marked"></svg></div>
 <p class="cap">v(x) = x^0.88 for gains and −2.25 × (−x)^0.88 for losses (Tversky &amp; Kahneman, 1992). Results are in “felt dollars,” a relative scale.</p></div>
-<div class="blk"><h3>Same change, three framings</h3><p class="help">The same news can feel better or worse depending on how it’s announced. The bold row is the best way to tell this member.</p><div id="fr"></div><p class="cap" id="frp"></p></div>
+</div>
+<div class="spane" id="s-framing" role="tabpanel"><div class="blk"><h3>Same change, three framings</h3><p class="help">The same news can feel better or worse depending on how it’s announced. The bold row is the best way to tell this member.</p><div id="fr"></div><p class="cap" id="frp"></p></div>
 <div id="sur"></div>
-<div class="blk"><h3>What each fix costs, and what it returns</h3>
+</div>
+<div class="spane" id="s-cost" role="tabpanel"><div class="blk"><h3>What each fix costs, and what it returns</h3>
 <p class="help"><b>How to read it:</b> “Felt lift” is how much better the member feels. “Cost” is the free drinks Starbucks gives away. “Felt $ per $1” is the value for money, so higher is better. The highlighted row is the best buy.</p>
 <table class="ct"><thead><tr><th>Fix</th><th>Felt lift</th><th>Cost a year</th><th>Felt $ per $1</th></tr></thead><tbody id="ctb"></tbody></table>
 <p class="cap" id="ctp"></p></div>
-</section>
 </div>
-</main>
-
-<section class="band ins">
+<div class="spane" id="s-insights" role="tabpanel"><div class="ins sub">
 <style>
 .ins{background:var(--card);border-block:1px solid var(--line)}
 .ins h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:22px}
@@ -275,9 +298,8 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <h2>What the consumer-insights lens says about this member</h2>
 <div class="g3" id="ins"></div>
 </div>
-</section>
-
-<section class="band sw2">
+</div></div>
+<div class="spane" id="s-members" role="tabpanel"><div class="sw2 sub">
 <style>
 .sw2 h2,.cal h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
 .sw2 .lead,.cal .lead{max-width:72ch;margin:0 0 20px;color:var(--soft)}
@@ -293,7 +315,14 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <p class="lead">The same model run on every preset with no fixes switched on, so a manager can compare segments side by side and see where the model disagrees with the team project’s plan. Uses the cost setting on the left and the loss-aversion setting in the Analytics lab tab.</p>
 <div class="tw"><table class="sweep"><thead><tr><th>Member</th><th>Tier now</th><th>Objective</th><th>Felt</th><th>Biggest felt lift</th><th>Best per $1 of cost</th><th>Framing: team plan vs. model</th></tr></thead><tbody id="swb"></tbody></table></div>
 </div>
+</div></div>
 </section>
+</div>
+</main>
+
+
+
+
 <div class="vnext band"><a href="#build" class="chip">Next: build your own fix →</a> <a href="#lab" class="chip">Analytics lab →</a></div>
 </div>
 
@@ -1003,6 +1032,7 @@ const TOUR=[
  {sel:'#presets',t:'1. Pick a member',d:'Click a sample member to load their habits. “Casual app user” is a good first try.'},
  {sel:'#v,#t,#d,#m,#r',all:true,closest:'.f,.sw',t:'…or describe anyone',d:'Drag these sliders to match any member, including yourself: how often they visit, what they spend, and whether they reload the app.'},
  {sel:'.hero',t:'2. Compare the two big numbers',d:'Left: the real dollar change a year. Right: how it feels in “felt dollars”. Losses feel about 2.25× bigger than equal gains, so a small cut can feel large.'},
+ {sel:'#stabs',t:'Details in sub-tabs',d:'Below the two numbers, these tabs hold the details: Stars and free drinks, the value curve, framing, fix costs, insights and all sample members. The inputs on the left stay in view while you switch.'},
  {sel:'#s0',up:true,t:'Visits to a free drink',d:'Each cup is a visit. Compare the two rows to see how much longer this member now waits for a reward.'},
  {sel:'#fixes',t:'3. Switch on a fix',d:'Tick a fix to see how much better the member feels. Try Fix 1 for the casual member: it can lift them into Gold.'},
  {sel:'#buildlink',t:'Or build your own',d:'Design any rule change (bonus Stars, earn rates, tier thresholds, reward cap) in the Build a fix tab, save it, and it appears here next to the three proposed fixes.'},
@@ -1027,7 +1057,7 @@ function tPlace(){if(tourI<0)return;const st=TOUR[tourI],r=tRect(st),sp=tv.query
  Object.assign(sp.style,{left:(r.l-pad)+'px',top:top+'px',width:(r.r-r.l+2*pad)+'px',height:Math.max(20,h)+'px'});
  const ph=pop.offsetHeight,pw=pop.offsetWidth;let y=r.b+pad+12;if(y+ph>innerHeight-8)y=r.t-pad-12-ph;if(y<8)y=Math.min(innerHeight-ph-8,Math.max(8,innerHeight-ph-16));
  const x=Math.max(12,Math.min(r.l,innerWidth-pw-12));pop.style.left=x+'px';pop.style.top=y+'px'}
-function tShow(i){tourI=i;const st=TOUR[i];{const v=viewOf(document.querySelector(st.sel));if(v&&v!==curView)showView(v,{noScroll:true})}if(st.tab)goTab(st.tab);
+function tShow(i){tourI=i;const st=TOUR[i];{const tg=document.querySelector(st.sel),v=viewOf(tg);if(v&&v!==curView)showView(v,{noScroll:true});const sb=subOf(tg);if(sb)showSub(sb)}if(st.tab)goTab(st.tab);
  const el=document.querySelector(st.sel);if(el){const r=st.all?(()=>{const q=tRect(st);return {height:q.b-q.t}})():el.getBoundingClientRect(),big=r.height>innerHeight*0.6;el.scrollIntoView({block:big?'start':'center',behavior:'instant'})}
  $('tps').textContent='Step '+(i+1)+' of '+TOUR.length;$('tpt').textContent=st.t;$('tpd').textContent=st.d;
  $('tpb').disabled=i===0;$('tpn').textContent=i===TOUR.length-1?'Finish':'Next';tv.hidden=false;
@@ -1108,6 +1138,17 @@ $('bmsg').addEventListener('click',e=>{if(e.target.id==='bundo'&&undo){CUSTOM.sp
 $('myfixes').addEventListener('change',e=>{const id=e.target.dataset.fid,c=CUSTOM.find(x=>x.id===id);if(c){c.on=e.target.checked;storeFixes();renderSaved();render()}});
 loadFixes();writeForm({...CDEF,name:''});renderSaved();
 
+
+/* ---------- Simulator sub-tabs ---------- */
+const SUBHELP={rewards:'Stars earned, free drinks and visits per free drink, before vs. now.',curve:'Where this member’s change sits on the prospect-theory curve.',framing:'How the same news feels when announced three different ways, and where the model disagrees with the team project.',cost:'What each fix costs Starbucks and how much goodwill it buys.',insights:'The consumer-insights concepts at work and which fix to fund.',members:'All four sample members side by side.'};
+function showSub(k){document.querySelectorAll('#stabs [data-s]').forEach(b=>{const on=b.dataset.s===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+ document.querySelectorAll('.spane').forEach(p=>p.classList.toggle('on',p.id==='s-'+k));$('stabhelp').textContent=SUBHELP[k];
+ try{sessionStorage.setItem('vs_sub',k)}catch(e){}if(k==='curve')requestAnimationFrame(draw)}
+$('stabs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)showSub(b.dataset.s)});
+$('stabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ks=[...document.querySelectorAll('#stabs [data-s]')].map(b=>b.dataset.s),cur=document.querySelector('#stabs [aria-selected=true]').dataset.s,i=ks.indexOf(cur),n=ks[(i+(e.key==='ArrowRight'?1:ks.length-1))%ks.length];showSub(n);document.querySelector('#stabs [data-s="'+n+'"]').focus()});
+const subOf=el=>{const p=el&&el.closest('.spane');return p?p.id.slice(2):null};
+{let s0='rewards';try{s0=sessionStorage.getItem('vs_sub')||'rewards'}catch(e){}if(SUBHELP[s0])showSub(s0)}
+
 /* ---------- Top-level tabs (views) ---------- */
 const VIEWS=['overview','sim','build','lab','method'];
 let curView='overview';
@@ -1127,7 +1168,7 @@ $('vnav').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='Arrow
 /* In-page links (#sim, #lab, #howto…) switch to the right tab first */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
  const id=a.getAttribute('href').slice(1),t=id&&document.getElementById(id),v=viewOf(t);if(!v)return;
- e.preventDefault();showView(v,{noScroll:true});
+ e.preventDefault();showView(v,{noScroll:true});{const sb=subOf(t);if(sb)showSub(sb)}
  const first=$('v-'+v).firstElementChild===t;
  requestAnimationFrame(()=>{if(first){scrollTo({top:navTop(),behavior:'instant'})}else t.scrollIntoView({block:'start',behavior:'instant'})})});
 readHash();sync();
