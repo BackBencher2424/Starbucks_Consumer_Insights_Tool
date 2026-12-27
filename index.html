@@ -32,18 +32,95 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 .hd h1{font-size:clamp(30px,4vw,48px)}
 .hd p{margin:8px 0 0;max-width:62ch;color:#D6E8DE}
 .hd svg{width:112px;height:112px;flex:none}
+.hdb{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hbtn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:9px 18px;border-radius:999px;border:2px solid #F3F7F4;background:#F3F7F4;color:#00563A;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.hbtn.ghost{background:transparent;color:#F3F7F4}
+.hbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:600px){.hd svg{display:none}}
 </style>
 <div class="wrap">
 <div>
 <h1>Starbucks Rewards - Value Simulator</h1>
 <p>A consumer-insights tool for the 2026 Starbucks Rewards overhaul: what a member objectively gains or loses, and how prospect theory says it feels.</p>
+<div class="hdb"><button type="button" class="hbtn" id="tourbtn">▶ Take the 1-minute tour</button><a class="hbtn ghost" href="#howto">How to use this app</a></div>
 </div>
 <svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="104" fill="#1E4D3A"/><circle cx="120" cy="120" r="91" fill="none" stroke="#C9A23A" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/><path d="M98 92c-12-14 12-22 0-38M118 88c-12-14 12-22 0-38M138 92c-12-14 12-22 0-38" stroke="#F3E6CF" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="118" cy="184" rx="66" ry="10" fill="#C9A23A"/><path d="M158 120h6a20 20 0 0 1 0 40h-6" stroke="#FBF8F2" stroke-width="11" fill="none"/><rect x="70" y="104" width="90" height="76" rx="14" fill="#FBF8F2"/><rect x="70" y="128" width="90" height="26" fill="#00704A"/><ellipse cx="115" cy="106" rx="45" ry="8" fill="#6B4226"/><polygon points="115,130 118.5,137.4 126.4,138.1 120.4,143.3 122.2,151.1 115,147 107.8,151.1 109.6,143.3 103.6,138.1 111.5,137.4" fill="#C9A23A"/></svg>
 </div>
 </header>
 
-<main class="band tool">
+<section class="band take" id="takeaway" aria-labelledby="tk-h">
+<style>
+.take{padding-block:clamp(26px,3.5vw,52px);border-bottom:1px solid var(--line)}
+.take .eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--goldt);margin:0 0 8px}
+.take h2{font-size:clamp(28px,3.6vw,44px);max-width:24ch;margin-bottom:12px}
+.take .sub{font-size:17px;max-width:70ch;color:var(--soft);margin:0 0 22px}
+.tk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+@media(max-width:900px){.tk3{grid-template-columns:minmax(0,1fr)}}
+.tkc{background:var(--card);border-radius:18px;padding:18px 20px}
+.tkc .n{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(30px,3.6vw,40px);line-height:1;margin:6px 0 8px}
+.tkc h3{font-size:19px;margin:0}
+.tkc p{margin:0;font-size:15px}
+.rec{border:2px solid var(--sb);border-radius:18px;padding:18px 22px}
+.rec h3{font-size:22px;margin-bottom:8px}
+.rec ol{margin:0;padding-left:22px}.rec li{margin-bottom:8px;font-size:15.5px}
+.rec li b{color:var(--sbt)}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.jump a{font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:hover,.jump a:focus-visible{border-color:var(--sb);outline:none}
+.jump .cap{margin-left:4px}
+</style>
+<div class="wrap">
+<p class="eyebrow">The takeaway</p>
+<h2 id="tk-h">The cut is small in dollars, but members feel it at about twice its size, and it falls on the members Starbucks most needs to grow.</h2>
+<p class="sub" id="tk-sub"></p>
+<div class="tk3" id="tk3"></div>
+<div class="rec"><h3>Recommendation: don’t undo the cut. Target the fix and fit the message to the member.</h3><ol id="tkrec"></ol></div>
+<div class="jump"><a href="#sim">Try your own member ↓</a><a href="#lab">Analytics lab ↓</a><a href="#method">Assumptions ↓</a><span class="cap" id="tkcap"></span></div>
+</div>
+</section>
+
+<section class="band howto" id="howto" aria-labelledby="ht-h">
+<style>
+.howto{background:var(--card);border-bottom:1px solid var(--line);padding-block:clamp(24px,3vw,44px)}
+.howto h2{font-size:clamp(26px,3vw,36px);margin-bottom:6px}
+.howto .sub{color:var(--soft);margin:0 0 18px;max-width:70ch}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:st}
+@media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative}
+.step::before{counter-increment:st;content:counter(st);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--sb);color:#fff;font-weight:700;margin-bottom:8px}
+.step h3{font-size:18px;margin-bottom:4px}.step p{margin:0;font-size:14.5px}
+.step a{color:var(--sbt);font-weight:700}
+.labmap{margin-top:16px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:960px){.labmap{grid-template-columns:minmax(0,1fr)}}
+.labmap button{font:inherit;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink)}
+.labmap button:hover,.labmap button:focus-visible{border-color:var(--sb);outline:none}
+.labmap b{display:block;font-size:14.5px}.labmap span{font-size:13px;color:var(--soft)}
+.howto .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.term{border-bottom:1.5px dotted var(--soft);cursor:help}
+.term:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+<div class="wrap">
+<h2 id="ht-h">How to use this app</h2>
+<p class="sub">No setup needed. Everything updates as soon as you change something. Hover over or tap any <span class="term" tabindex="0" data-tip="Dotted words have a short plain-English explanation.">dotted word</span> for a definition.</p>
+<div class="steps">
+<div class="step"><h3>Pick a member</h3><p>Click a sample member such as “Casual app user”, or move the sliders to describe anyone, including yourself. <a href="#sim">Go ↓</a></p></div>
+<div class="step"><h3>Compare the two big numbers</h3><p>Left: what the member gains or loses in dollars a year. Right: how that change <i>feels</i>, in <span class="term" tabindex="0" data-tip="Felt dollars: how big a gain or loss feels, on a dollar-like scale. Losses count about 2.25× as much as equal gains.">felt dollars</span>. Red means a loss.</p></div>
+<div class="step"><h3>Switch on a fix</h3><p>Tick Fix 1, 2 or 3 to see how much better it feels, what it costs Starbucks, and which one is the best value.</p></div>
+<div class="step"><h3>Go deeper (optional)</h3><p>The Analytics lab tests how sure the results are, looks at thousands of members, and can read real survey answers. <a href="#lab">Go ↓</a></p></div>
+</div>
+<div class="labmap" id="labmap">
+<button type="button" data-go="unc"><b>Uncertainty</b><span>How sure are these numbers?</span></button>
+<button type="button" data-go="sen"><b>Sensitivity</b><span>Which assumption matters most?</span></button>
+<button type="button" data-go="pop"><b>Population &amp; segments</b><span>Who wins and who loses?</span></button>
+<button type="button" data-go="opt"><b>Budget optimizer</b><span>Where should the money go?</span></button>
+<button type="button" data-go="cal"><b>Survey calibration</b><span>What do real members say?</span></button>
+</div>
+<div class="row"><button type="button" class="chip" id="tourbtn2">▶ Take the 1-minute guided tour</button><span class="cap">You can reopen this guide any time from the top of the page.</span></div>
+</div>
+</section>
+
+<main class="band tool" id="sim">
 <style>
 .tool .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3.5vw,52px);align-items:start}
 @media(max-width:860px){.tool .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -61,22 +138,26 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;m
 .sw input{width:22px;height:22px;accent-color:var(--sb);margin:2px 0 0;flex:none}
 .sw b{display:block;font-size:15px}.sw span span{display:block;font-size:13px;color:var(--soft);line-height:1.4}
 .sample{font-size:13px;color:var(--soft);margin:0}
+.fixes{display:flex;flex-direction:column;gap:18px}
+.help{font-size:13.5px;color:var(--soft);margin:0;line-height:1.45}
+.help b{color:var(--ink)}
 .lnk{font:inherit;font-weight:700;color:var(--sbt);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;min-height:32px}
 </style>
 <div class="wrap">
 <form class="ctl" id="ctl" autocomplete="off">
-<p class="grp">Start from a member</p>
+<p class="grp">1 · Pick a sample member</p>
 <div class="presets" id="presets"></div>
+<p class="cap" style="margin:-8px 0 0">…or describe any member with the sliders:</p>
 <div class="f"><label for="v">Visits per week <span class="num" id="vo"></span></label><input id="v" type="range" min="0.25" max="14" step="0.25"></div>
 <div class="f"><label for="t">Average ticket <span class="num" id="to"></span></label><input id="t" type="range" min="3" max="20" step="0.25"></div>
 <div class="f"><label for="d">Usual drink price <span class="num" id="do"></span></label><input id="d" type="range" min="3" max="12" step="0.25"><small>What one 200-Star reward buys. The new rules cap it at $10.</small></div>
 <div class="f"><label for="m">Free Mod Mondays used a year <span class="num" id="mo"></span></label><input id="m" type="range" min="0" max="52" step="1"><small>Each valued at $0.80 (sample value).</small></div>
 <label class="sw"><input type="checkbox" id="r"><span><b>Reloads the app in $50 amounts</b><span>Before: +1 Star per $1 loaded. Now: +25 Stars per $50 load.</span></span></label>
-<p class="grp">Test three proposed fixes</p>
-<label class="sw"><input type="checkbox" id="f1"><span><b>Fix 1 · Road to Gold head start</b><span>+75 Stars toward Gold (endowed progress)</span></span></label>
+<p class="grp">2 · Switch on a fix to test it</p>
+<div id="fixes" class="fixes"><label class="sw"><input type="checkbox" id="f1"><span><b>Fix 1 · Road to Gold head start</b><span>+75 Stars toward Gold (endowed progress)</span></span></label>
 <label class="sw"><input type="checkbox" id="f2"><span><b>Fix 2 · Frame each win well</b><span>Thaler’s rules: segregate gains, cancel small losses</span></span></label>
-<label class="sw"><input type="checkbox" id="f3"><span><b>Fix 3 · Smart Reload default</b><span>+0.25 Star per $1 on auto-reloaded spend</span></span></label>
-<p class="grp">Manager’s view</p>
+<label class="sw"><input type="checkbox" id="f3"><span><b>Fix 3 · Smart Reload default</b><span>+0.25 Star per $1 on auto-reloaded spend</span></span></label></div>
+<p class="grp">3 · Manager’s view (optional)</p>
 <div class="f"><label for="c">Cost to Starbucks per $1 of free drinks <span class="num" id="co"></span></label><input id="c" type="range" min="0.2" max="1" step="0.05"><small>100% prices every extra Star at the drink it buys (the upper bound). A free drink’s ingredient and labor cost is lower, so set your own estimate.</small></div>
 <p class="sample">Presets are sample members, not real customer data. <button type="button" class="lnk" id="share">Copy a link to this member</button> <span id="shared" role="status"></span></p>
 </form>
@@ -125,22 +206,23 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 .callout.ok{border-color:var(--line)}
 @media(max-width:520px){.fr{grid-template-columns:minmax(0,1fr) 5em}.fr .bar{grid-column:1/-1;order:3}}
 </style>
+<p class="help"><b>Your results.</b> These update instantly. The left number is real money; the right is how it feels to the member.</p>
 <div class="hero">
 <div class="big"><div class="k">Objective change per year</div><div class="n num" id="obj"></div><p id="objp"></p></div>
-<div class="big"><div class="k">How it feels (prospect theory)</div><div class="n num" id="felt"></div><p id="feltp"></p></div>
+<div class="big"><div class="k">How it feels, in <span class="term" tabindex="0" data-tip="Felt dollars: how big a gain or loss feels, on a dollar-like scale. Losses count about 2.25× as much as equal gains.">felt dollars</span></div><div class="n num" id="felt"></div><p id="feltp"></p></div>
 </div>
 <div class="tierrow"><span class="tier" id="tier"></span><span class="cap" id="tierp"></span></div>
 <table><thead><tr><th>Per year</th><th>Before</th><th>Now</th><th>Change</th></tr></thead><tbody id="tb"></tbody></table>
-<div class="blk"><h3>Visits to a free drink</h3>
+<div class="blk"><h3>Visits to a free drink</h3><p class="help">Each cup is one visit. The star is the free drink at the end. More cups now means the member waits longer for a reward.</p>
 <p class="cap">Before the overhaul</p><div class="stamps" id="s0"></div>
 <p class="cap">Now</p><div class="stamps" id="s1"></div></div>
-<div class="blk"><h3>Where this member sits on the value function</h3>
+<div class="blk"><h3>Where this member sits on the value function</h3><p class="help">The gold curve shows how people feel gains (right) and losses (left). It drops faster on the left: losing $5 hurts more than winning $5 pleases. The dots mark this member.</p>
 <div class="fig" id="vf"><svg id="vfs" role="img" aria-label="Prospect theory value function with this member's loss and net change marked"></svg></div>
 <p class="cap">v(x) = x^0.88 for gains and −2.25 × (−x)^0.88 for losses (Tversky &amp; Kahneman, 1992). Results are in “felt dollars,” a relative scale.</p></div>
-<div class="blk"><h3>Same change, three framings</h3><div id="fr"></div><p class="cap" id="frp"></p></div>
+<div class="blk"><h3>Same change, three framings</h3><p class="help">The same news can feel better or worse depending on how it’s announced. The bold row is the best way to tell this member.</p><div id="fr"></div><p class="cap" id="frp"></p></div>
 <div id="sur"></div>
 <div class="blk"><h3>What each fix costs, and what it returns</h3>
-<p class="cap">Felt dollars gained per dollar of Stars Starbucks gives away to this member in a year. Best value for money is highlighted.</p>
+<p class="help"><b>How to read it:</b> “Felt lift” is how much better the member feels. “Cost” is the free drinks Starbucks gives away. “Felt $ per $1” is the value for money, so higher is better. The highlighted row is the best buy.</p>
 <table class="ct"><thead><tr><th>Fix</th><th>Felt lift</th><th>Cost a year</th><th>Felt $ per $1</th></tr></thead><tbody id="ctb"></tbody></table>
 <p class="cap" id="ctp"></p></div>
 </section>
@@ -187,6 +269,8 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <style>
 .lab h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
 .lab .lead{max-width:76ch;margin:0 0 18px;color:var(--soft)}
+.lab .q{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:650;margin:0 0 6px;color:var(--ink)}
+.tabs button small{display:block;font-weight:400;font-size:12px;opacity:.85}
 .viz{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2}
 :root[data-theme=dark] .viz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .viz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef}}
@@ -220,24 +304,27 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </style>
 <div class="wrap viz">
 <h2>Analytics lab <span class="badge">Python API</span></h2>
-<p class="lead">The simulator above is one member under fixed assumptions. The lab runs the same model in Python (NumPy, pandas, scikit-learn, SciPy) to add uncertainty, a synthetic population, segmentation, a budget optimizer and a survey calibration. All population and survey data here is <b>synthetic</b>, generated from stated assumptions, because no Starbucks customer-level data is public.</p>
+<p class="lead"><b>Optional, for deeper analysis.</b> Pick a tab below; each one answers one question. The simulator above is one member under fixed assumptions. The lab runs the same model in Python (NumPy, pandas, scikit-learn, SciPy) to add uncertainty, a synthetic population, segmentation, a budget optimizer and a survey calibration. All population and survey data here is <b>synthetic</b>, generated from stated assumptions, because no Starbucks customer-level data is public.</p>
 <div class="tabs" role="tablist" id="tabs">
-<button class="chip" role="tab" data-p="unc" aria-selected="true">Uncertainty</button>
-<button class="chip" role="tab" data-p="sen" aria-selected="false">Sensitivity</button>
-<button class="chip" role="tab" data-p="pop" aria-selected="false">Population &amp; segments</button>
-<button class="chip" role="tab" data-p="opt" aria-selected="false">Budget optimizer</button>
-<button class="chip" role="tab" data-p="cal" aria-selected="false">Survey calibration</button>
+<button class="chip" role="tab" data-p="unc" aria-selected="true">Uncertainty<small>How sure?</small></button>
+<button class="chip" role="tab" data-p="sen" aria-selected="false">Sensitivity<small>What matters most?</small></button>
+<button class="chip" role="tab" data-p="pop" aria-selected="false">Population &amp; segments<small>Who wins and loses?</small></button>
+<button class="chip" role="tab" data-p="opt" aria-selected="false">Budget optimizer<small>Where to spend?</small></button>
+<button class="chip" role="tab" data-p="cal" aria-selected="false">Survey calibration<small>Real survey answers</small></button>
 </div>
 <p class="status" id="labst" role="status"></p>
 
 <div class="pane on" id="p-unc">
-<p class="lead">Monte Carlo for the member above: 3,000 draws of loss aversion, curvature, the cost of a free drink and the value of a Free Mod Monday from triangular priors. Instead of one number, you get a range and the probability that each fix is the best buy.</p>
+<p class="q">Question: how sure can we be about this member’s result?</p>
+<p class="lead">Monte Carlo for the member above: 3,000 draws of loss aversion, curvature, the cost of a free drink and the value of a Free Mod Monday from triangular priors. Instead of one number, you get a range (<span class="term" tabindex="0" data-tip="P10–P90: 8 out of 10 simulated outcomes fall inside this range. P50 is the middle (median).">P10 to P90</span>) and the chance that each fix is the best buy. It uses the member you set up above.</p>
 <div class="kpis" id="unck"></div>
 <div class="g2l"><div><h3>Felt change across draws</h3><div class="chart" id="unch"></div><p class="labnote" id="unchn"></p></div>
 <div><h3>How often each fix is the best value</h3><table><thead><tr><th>Fix</th><th>Felt lift (P10–P90)</th><th>Cost (P10–P90)</th><th>P(best per $1)</th></tr></thead><tbody id="unct"></tbody></table><p class="labnote">P10–P90: 80% of draws fall in this range.</p></div></div>
 </div>
 
 <div class="pane" id="p-sen">
+<p class="q">Question: which assumption changes the answer the most?</p>
+<p class="lead">Each bar moves one assumption from a low to a high value while holding the others still. The longest bar at the top is the assumption to get right first.</p>
 <div class="lrow"><div class="f"><label for="senm">Outcome</label>
 <select id="senm" class="chip" style="width:100%"><option value="felt">Felt change (no fixes)</option><option value="f1_lift">Fix 1 felt lift</option><option value="f3_lift">Fix 3 felt lift</option><option value="f1_ratio">Fix 1 felt $ per $1</option><option value="f3_ratio">Fix 3 felt $ per $1</option></select></div></div>
 <h3>Which assumption moves the answer most</h3>
@@ -246,6 +333,8 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </div>
 
 <div class="pane" id="p-pop">
+<p class="q">Question: across thousands of members, who wins and who loses?</p>
+<p class="lead">The app creates 5,000 realistic but made-up members and groups similar ones with <span class="term" tabindex="0" data-tip="K-means: a standard method that groups members with similar habits (visits, spend, reloading) into segments.">K-means</span>. Each dot below is one member; colors are segments. Move the sliders to change the number of segments or members.</p>
 <div class="lrow">
 <div class="f"><label for="popk">Segments (K-means k) <span class="num" id="popko"></span></label><input id="popk" type="range" min="2" max="7" step="1" value="4"></div>
 <div class="f"><label for="popn">Synthetic members <span class="num" id="popno"></span></label><input id="popn" type="range" min="1000" max="20000" step="1000" value="5000"></div>
@@ -253,23 +342,25 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <div class="kpis" id="popk2"></div>
 <div class="g2l">
 <div><h3>Visits vs. felt change, by segment</h3><div class="chart" id="pops" style="height:320px"></div><div class="legend" id="popl"></div><p class="labnote">600 sampled members. Visits per week on a log scale.</p></div>
-<div><h3>Silhouette by number of segments</h3><div class="chart" id="popsil" style="height:200px"></div><p class="labnote" id="popsiln"></p></div>
+<div><h3><span class="term" tabindex="0" data-tip="Silhouette score: how cleanly the segments separate, from −1 to 1. Higher is cleaner.">Silhouette</span> by number of segments</h3><div class="chart" id="popsil" style="height:200px"></div><p class="labnote" id="popsiln"></p></div>
 </div>
 <h3 style="margin-top:18px">Segment profiles</h3><p class="labnote" style="margin:0 0 6px">Framing (Fix 2) is free and applied to everyone, so this column compares the two fixes that cost Stars.</p>
 <div class="tw"><table class="sweep"><thead><tr><th>Segment</th><th>Members</th><th>Visits/wk</th><th>Ticket</th><th>Reloads</th><th>Mostly</th><th>Objective</th><th>Felt</th><th>Losing</th><th>Integrate</th><th>Best paid fix (felt $ per $1)</th></tr></thead><tbody id="popt"></tbody></table></div>
 </div>
 
 <div class="pane" id="p-opt">
-<p class="lead">A linear program (SciPy HiGHS) chooses which share of each segment gets Fix 1, Fix 3 or both, to maximize total felt value within a yearly budget. Framing (Fix 2) is free, so it is applied to everyone first.</p>
+<p class="q">Question: with a fixed budget, which members should get which fix?</p>
+<p class="lead">Set a budget with the slider. A linear program (SciPy HiGHS) chooses which share of each segment gets Fix 1, Fix 3 or both, to maximize total felt value within a yearly budget. Framing (Fix 2) is free, so it is applied to everyone first.</p>
 <div class="lrow"><div class="f"><label for="optb">Budget per member a year <span class="num" id="optbo"></span></label><input id="optb" type="range" min="0" max="20" step="0.5" value="2"></div></div>
 <div class="kpis" id="optk"></div>
 <div class="g2l">
 <div><h3>Recommended allocation</h3><table><thead><tr><th>Segment</th><th>Gets</th><th>Members</th><th>Felt gain</th><th>Cost</th></tr></thead><tbody id="optt"></tbody></table></div>
-<div><h3>Efficient frontier</h3><div class="chart" id="optf" style="height:240px"></div><p class="labnote">Most felt value reachable at each budget. The dot is your budget. Where the curve flattens, extra spending buys little.</p></div>
+<div><h3><span class="term" tabindex="0" data-tip="Efficient frontier: the most goodwill you can buy at each budget level. Points below the curve waste money.">Efficient frontier</span></h3><div class="chart" id="optf" style="height:240px"></div><p class="labnote">Most felt value reachable at each budget. The dot is your budget. Where the curve flattens, extra spending buys little.</p></div>
 </div>
 </div>
 
 <div class="pane" id="p-cal">
+<p class="q">Question: what loss aversion do real members show, and how many answers do we need?</p>
 <div class="srv">
 <h3>Your survey responses</h3>
 <p class="lead" style="margin:6px 0 12px">Load real answers and the API estimates λ from them. Works with a Google Forms response sheet or any CSV: one row per person, one Yes/No column per offer, with the loss and gain written in the question (“You lose $10 a year in free drinks but gain $25 a year in other perks. Would you accept this change?”). <a href="#" id="srvtpl">Download a template</a> with eight recommended offers.</p>
@@ -281,7 +372,7 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 <div id="srvout" hidden>
 <div class="kpis" id="srvk"></div>
 <div class="g2l">
-<div><h3>Log-likelihood across λ</h3><div class="chart" id="srvp" style="height:220px"></div><p class="labnote">Shaded band: 95% confidence interval (cluster-robust). Dashed line: the published λ of 2.25.</p></div>
+<div><h3><span class="term" tabindex="0" data-tip="Log-likelihood: how well each value of λ explains the answers. The peak is the best fit.">Log-likelihood</span> across λ</h3><div class="chart" id="srvp" style="height:220px"></div><p class="labnote">Shaded band: 95% confidence interval (cluster-robust). Dashed line: the published λ of 2.25.</p></div>
 <div><h3>Offers: what people said vs. the fitted model</h3><table><thead><tr><th>Lose</th><th>Gain</th><th>Answers</th><th>Accepted</th><th>Model</th></tr></thead><tbody id="srvt"></tbody></table></div>
 </div>
 <button type="button" class="chip" id="srvuse" style="margin-top:12px">Use this λ in the simulator</button>
@@ -332,15 +423,33 @@ thead th{font-size:13px;color:var(--soft);font-weight:700}
 </div>
 </section>
 
-<section class="band meth">
+<section class="band meth" id="method">
 <style>
 .meth h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
 .meth details{max-width:860px}.meth summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .meth li{margin-bottom:8px;font-size:15px}
+.gl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 18px;margin:8px 0 20px;font-size:15px}
+.gl dt{font-weight:700}.gl dd{margin:0}
+@media(max-width:600px){.gl{grid-template-columns:minmax(0,1fr)}.gl dd{margin-bottom:8px}}
 .foot{margin-top:28px;font-size:13px;color:var(--soft);max-width:860px}
 </style>
 <div class="wrap">
 <h2>How the simulator works</h2>
+<details><summary>Glossary: the terms in plain English</summary>
+<dl class="gl">
+<dt>Objective change</dt><dd>The real dollar value a member gains or loses in a year: free drinks before vs. now, plus Free Mod Mondays.</dd>
+<dt>Felt dollars</dt><dd>How big that change feels. Losses count about 2.25× as much as equal gains (prospect theory), so a small loss can feel large.</dd>
+<dt>Loss aversion (λ)</dt><dd>How many times more a loss hurts than an equal gain pleases. 2.25 is the published average; a survey can measure it for real members.</dd>
+<dt>Value function</dt><dd>The curve that turns dollars into feelings: steeper for losses than gains, and flatter as amounts grow.</dd>
+<dt>Integrate vs. segregate</dt><dd>Announce gains and losses together in one message (integrate), or deliver each gain as its own moment (segregate). Which feels better depends on the member.</dd>
+<dt>Felt $ per $1</dt><dd>Value for money: how many felt dollars a fix creates for each dollar of free drinks it costs Starbucks.</dd>
+<dt>P10 / P50 / P90</dt><dd>In the uncertainty tab, 10% of simulated outcomes fall below P10, half below P50, and 90% below P90.</dd>
+<dt>Synthetic members</dt><dd>Made-up but realistic members generated from stated assumptions, used because real Starbucks customer data isn’t public.</dd>
+<dt>Segments (K-means)</dt><dd>Groups of members with similar habits, found automatically.</dd>
+<dt>Efficient frontier</dt><dd>The most felt value a budget can buy when it is spent on the right segments.</dd>
+<dt>Confidence interval (95% CI)</dt><dd>The range the true value most likely falls in, given the survey answers. More answers make it narrower.</dd>
+</dl>
+</details>
 <details open><summary>Assumptions and sources</summary>
 <ul>
 <li>Earning before March 10, 2026: 1 Star per $1, plus 1 Star per $1 loaded. Now: Green 1, Gold 1.2, Reserve 1.7 Stars per $1; a $50 reload earns 25 Stars (One Mile at a Time, 2026; Axios, Jan. 29, 2026).</li>
@@ -445,7 +554,32 @@ function render(){
  const best=r.seg>r.integ?2:1;
  $('fr').innerHTML=fr.map((x,i)=>{const w=Math.abs(x[1])/mx*50,neg=x[1]<0;return '<div class="fr'+(i===best?' on':'')+'"><div>'+x[0]+'<div class="cap">'+x[2]+'</div></div><div class="bar"><i style="'+(neg?'right:50%':'left:50%')+';width:'+w.toFixed(1)+'%;background:'+(neg?'var(--loss)':'var(--sb)')+'"></i><b></b></div><div class="val num '+(neg?'neg':'pos')+'">'+sgn(x[1])+'</div></div>'}).join('');
  $('frp').textContent=best===2?'Thaler’s rule for this member: segregate. The gains are small next to the loss, so each one should land as its own “silver lining.”':'Thaler’s rule for this member: integrate. The gains nearly cancel the loss, so one netted message feels better than separate ones.';
- surprise(r,fm);costTable(e);insights(r,b,f,e);sweep();lamNote();draw();if(typeof labSoon==="function")labSoon();
+ takeaway();surprise(r,fm);costTable(e);insights(r,b,f,e);sweep();lamNote();draw();if(typeof labSoon==="function")labSoon();
+}
+
+
+/* Opening takeaway: every number comes from the model at the current settings */
+function takeaway(){
+ const ca=P[0],re=P[1],su=P[2],cd=P[3];
+ const c=calc(ca,NONE),r=calc(re,NONE),u=calc(su,NONE),k=calc(cd,NONE);
+ const ec=econ(ca),eu=econ(su),er=econ(re);
+ const f1c=ec.rows[0],f3u=eu.rows[2];
+ const amp=c.D<0?c.felt/c.D:0;
+ const diff=P.filter(p=>framing(calc(p,NONE)).differs).map(p=>p.n.toLowerCase());
+ const tw=amp>=1.8&&amp<2.3?'about twice its size':'about '+amp.toFixed(1)+'× its size';
+ $('tk-h').textContent='The cut is small in dollars, but members feel it at '+tw+', and it falls on the members Starbucks most needs to grow.';
+ $('tk-sub').textContent='Run on sample members with published prospect-theory parameters (λ = '+opt.lam.toFixed(2)+'): what each member objectively gains or loses under the March 2026 rules, how that feels, and which fix buys back the most goodwill per dollar.';
+ $('tk3').innerHTML=
+  '<div class="tkc"><h3>Small cut, big feeling</h3><div class="n num neg">'+amp.toFixed(1)+'× its size</div><p>A casual app user loses '+usd(-c.D)+' a year, but it feels like '+Math.abs(c.felt).toFixed(1)+' felt dollars of loss, about '+amp.toFixed(1)+'× its size. Losses weigh '+opt.lam.toFixed(2)+'× gains.</p></div>'
+ +'<div class="tkc"><h3>It lands on reloaders</h3><div class="n num">'+c.vpOld+' → '+c.vpNew+' visits</div><p>to earn a free drink for that casual reloader. The weekday regular loses '+usd(-r.L)+' in rewards, while a member who pays by card gains '+usd(k.D,true)+'. The pain sits with the habit-forming members who feed Gold.</p></div>'
+ +'<div class="tkc"><h3>One message can beat many</h3><div class="n num">'+sgn(c.seg)+' vs. '+sgn(c.integ)+'</div><p>For the casual member, announcing each perk separately (the team project’s plan) feels worse than one netted message, because the perks nearly cancel the cut. The model flags this for the '+(diff.length?diff.join(' and '):'no sample')+' member'+(diff.length>1?'s':'')+'.</p></div>';
+ const items=[];
+ if(f1c.lift>0.05)items.push('<b>Fund Road to Gold for Green reloaders first.</b> For the casual member it adds '+sgn(f1c.lift)+' felt dollars for '+usd(f1c.cost)+' a year ('+(f1c.ratio===Infinity?'free':f1c.ratio.toFixed(2)+' felt $ per $1')+')'+(f1c.tier!==c.tier?' and lifts them into '+f1c.tier:'')+'.');
+ items.push('<b>Match the message to the member.</b> Send one netted announcement to casual and regular members; deliver each perk as its own win to superfans and card payers, whose gains outweigh any cut. Framing costs nothing.');
+ if(f3u.lift>0.05)items.push('<b>Don’t make the Smart Reload bonus universal.</b> It gives superfans the biggest lift ('+sgn(f3u.lift)+') but costs '+usd(f3u.cost)+' a year each ('+f3u.ratio.toFixed(2)+' felt $ per $1), and they already gain '+usd(u.D,true)+'. Offer it to regulars instead, who lose the most from the cut: there it adds '+sgn(er.rows[2].lift)+' for '+usd(er.rows[2].cost)+'.');
+ items.push('<b>Validate before scaling.</b> λ here is a lab estimate. Run the eight-offer survey and load it in the <a href="#lab" style="color:var(--sbt)">Survey calibration</a> tab, then apply your members’ λ here with one click.');
+ $('tkrec').innerHTML=items.map(x=>'<li>'+x+'</li>').join('');
+ $('tkcap').textContent='Sample members and synthetic data; see assumptions.';
 }
 
 function surprise(r,fm){
@@ -740,6 +874,61 @@ $('srvgo').addEventListener('click',()=>{const u=$('srvurl').value.trim();if(u)s
 $('srvurl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('srvgo').click()}});
 $('srvtpl').addEventListener('click',e=>{e.preventDefault();if(offline){$('srvst').textContent='The template comes from the Python API.';return}location.href=API+'/api/survey/template'});
 $('srvuse').addEventListener('click',()=>{if(!srvCache)return;opt.lam=Math.min(3.5,Math.max(1,Math.round(srvCache.fit.lam*20)/20));sync();document.getElementById('lam').scrollIntoView({behavior:'smooth',block:'center'})});
+
+/* ---------- First-time guidance: tooltips on focus/tap, guided tour, welcome card ---------- */
+const showTipAt=el=>{const r=el.getBoundingClientRect();tipEl.innerHTML=el.dataset.tip;tipEl.style.display='block';
+ tipEl.style.left=Math.max(8,Math.min(r.left,innerWidth-270))+'px';tipEl.style.top=(r.bottom+8)+'px'};
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('.term[data-tip]');if(t)showTipAt(t)});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('.term[data-tip]'))tipEl.style.display='none'});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.term[data-tip]');if(t){e.preventDefault();showTipAt(t)}else if(!e.target.closest('[data-tip]'))tipEl.style.display='none'});
+const goTab=k=>{const b=document.querySelector('#tabs [data-p="'+k+'"]');if(b)b.click()};
+$('labmap').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;goTab(b.dataset.go);$('lab').scrollIntoView({behavior:'smooth'})});
+
+const TOUR=[
+ {sel:'#takeaway',t:'Start with the takeaway',d:'The main finding and recommendation, in one minute. The rest of the page is the evidence behind it.'},
+ {sel:'#presets',t:'1. Pick a member',d:'Click a sample member to load their habits. “Casual app user” is a good first try.'},
+ {sel:'#v,#t,#d,#m,#r',all:true,closest:'.f,.sw',t:'…or describe anyone',d:'Drag these sliders to match any member, including yourself: how often they visit, what they spend, and whether they reload the app.'},
+ {sel:'.hero',t:'2. Compare the two big numbers',d:'Left: the real dollar change a year. Right: how it feels in “felt dollars”. Losses feel about 2.25× bigger than equal gains, so a small cut can feel large.'},
+ {sel:'#s0',up:true,t:'Visits to a free drink',d:'Each cup is a visit. Compare the two rows to see how much longer this member now waits for a reward.'},
+ {sel:'#fixes',t:'3. Switch on a fix',d:'Tick a fix to see how much better the member feels. Try Fix 1 for the casual member: it can lift them into Gold.'},
+ {sel:'.ct',t:'What each fix costs',d:'Compare value for money. “Felt $ per $1” shows how much goodwill each dollar of free drinks buys; the highlighted row is the best buy.'},
+ {sel:'#sur',t:'Where the model disagrees',d:'When the model’s advice differs from the course team’s plan, this box explains why.'},
+ {sel:'#tabs',t:'4. Go deeper in the Analytics lab',d:'Optional. Each tab answers one question: how sure we are, what matters most, who wins and loses, where to spend, and what real members say.',tab:null},
+ {sel:'.srv',t:'Have real survey answers?',d:'Upload a CSV or paste a Google Sheets link here. The app estimates your members’ loss aversion and can use it everywhere above.',tab:'cal'},
+ {sel:'#tourbtn',t:'That’s it',d:'Reopen this tour or the “How to use” guide from the top of the page any time.'}
+];
+let tourI=-1;
+const tv=document.createElement('div');tv.className='tour';tv.hidden=true;
+tv.innerHTML='<div class="tspot"></div><div class="tpop" role="dialog" aria-modal="false" aria-labelledby="tpt"><p class="tstep" id="tps"></p><h3 id="tpt"></h3><p id="tpd"></p><div class="tbtns"><button type="button" class="lnk" id="tpx">Skip tour</button><span><button type="button" class="chip" id="tpb">Back</button> <button type="button" class="chip on" id="tpn">Next</button></span></div></div>';
+document.body.appendChild(tv);
+const tstyle=document.createElement('style');
+tstyle.textContent='.tour{position:fixed;inset:0;z-index:20;pointer-events:none}.tspot{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(10,20,15,.55);outline:3px solid var(--gold);transition:all .25s ease}.tpop{position:fixed;pointer-events:auto;width:min(360px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.3)}.tpop h3{font-size:20px;margin:0 0 6px}.tpop p{margin:0 0 12px;font-size:15px}.tpop .tstep{font-size:12px;font-weight:700;color:var(--goldt);margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em}.tbtns{display:flex;justify-content:space-between;align-items:center;gap:8px}.tbtns .chip{min-height:40px;padding:6px 14px}.tbtns .chip.on{background:var(--sb);border-color:var(--sb);color:#fff}.welcome{position:fixed;right:16px;bottom:16px;z-index:15;width:min(340px,calc(100vw - 32px));background:var(--bg);border:2px solid var(--sb);border-radius:18px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.2)}.welcome h3{font-size:19px;margin:0 0 4px}.welcome p{margin:0 0 12px;font-size:14.5px}.welcome .tbtns .chip{min-height:40px}@media(prefers-reduced-motion:reduce){.tspot{transition:none}}';
+document.head.appendChild(tstyle);
+function tRect(st){const els=st.all?[...document.querySelectorAll(st.sel)]:[document.querySelector(st.sel)];
+ const rs=els.filter(Boolean).map(e=>(st.closest?e.closest(st.closest):e).getBoundingClientRect());if(!rs.length)return null;
+ return {l:Math.min(...rs.map(r=>r.left)),t:Math.min(...rs.map(r=>r.top)),r:Math.max(...rs.map(r=>r.right)),b:Math.max(...rs.map(r=>r.bottom))}}
+function tPlace(){if(tourI<0)return;const st=TOUR[tourI],r=tRect(st),sp=tv.querySelector('.tspot'),pop=tv.querySelector('.tpop');if(!r)return;
+ const pad=8,top=Math.max(4,r.t-pad),h=Math.min(innerHeight-8,r.b+pad)-top;
+ Object.assign(sp.style,{left:(r.l-pad)+'px',top:top+'px',width:(r.r-r.l+2*pad)+'px',height:Math.max(20,h)+'px'});
+ const ph=pop.offsetHeight,pw=pop.offsetWidth;let y=r.b+pad+12;if(y+ph>innerHeight-8)y=r.t-pad-12-ph;if(y<8)y=Math.min(innerHeight-ph-8,Math.max(8,innerHeight-ph-16));
+ const x=Math.max(12,Math.min(r.l,innerWidth-pw-12));pop.style.left=x+'px';pop.style.top=y+'px'}
+function tShow(i){tourI=i;const st=TOUR[i];if(st.tab)goTab(st.tab);
+ const el=document.querySelector(st.sel);if(el){const r=st.all?(()=>{const q=tRect(st);return {height:q.b-q.t}})():el.getBoundingClientRect(),big=r.height>innerHeight*0.6;el.scrollIntoView({block:big?'start':'center',behavior:'instant'})}
+ $('tps').textContent='Step '+(i+1)+' of '+TOUR.length;$('tpt').textContent=st.t;$('tpd').textContent=st.d;
+ $('tpb').disabled=i===0;$('tpn').textContent=i===TOUR.length-1?'Finish':'Next';tv.hidden=false;
+ requestAnimationFrame(()=>{tPlace();setTimeout(tPlace,300)});$('tpn').focus({preventScroll:true})}
+function tEnd(){tourI=-1;tv.hidden=true;try{localStorage.setItem('vs_toured','1')}catch(e){}const w=document.querySelector('.welcome');if(w)w.remove()}
+function tStart(){const w=document.querySelector('.welcome');if(w)w.remove();tShow(0)}
+$('tpn').addEventListener('click',()=>tourI<TOUR.length-1?tShow(tourI+1):tEnd());
+$('tpb').addEventListener('click',()=>tourI>0&&tShow(tourI-1));
+$('tpx').addEventListener('click',tEnd);
+document.addEventListener('keydown',e=>{if(tourI<0)return;if(e.key==='Escape')tEnd();else if(e.key==='ArrowRight')$('tpn').click();else if(e.key==='ArrowLeft')$('tpb').click()});
+addEventListener('resize',tPlace);addEventListener('scroll',tPlace,{passive:true});
+$('tourbtn').addEventListener('click',tStart);$('tourbtn2').addEventListener('click',tStart);
+let seen=false;try{seen=localStorage.getItem('vs_toured')==='1'}catch(e){}
+if(!seen&&!new URLSearchParams(location.search).has('notour')){const w=document.createElement('div');w.className='welcome';w.setAttribute('role','dialog');w.setAttribute('aria-labelledby','wh');
+ w.innerHTML='<h3 id="wh">New here?</h3><p>Take a 1-minute tour of how to use the simulator, or scroll down to “How to use this app”.</p><div class="tbtns"><button type="button" class="lnk" id="wno">No thanks</button><button type="button" class="chip on" id="wgo">▶ Start the tour</button></div>';
+ document.body.appendChild(w);$('wgo').addEventListener('click',tStart);$('wno').addEventListener('click',tEnd)}
 readHash();sync();
 }
 </script>
